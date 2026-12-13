@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IIG 2026 conference app</title>
+<meta name="claude:search" content="An interactive programme app for a three-day geography conference. Browse each day's timeline, open parallel technical sessions to see chairs, rooms and every paper, find venues and rooms by building level, search papers and authors, and star sessions into a personal schedule, see venues and guest houses on a map with walking and driving directions. Ocean-blue header with coral highlights, like a mobile event guide or festival schedule app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f8,#0b1a20);--card:light-dark(#fff,#13262e);--ink:light-dark(#10232b,#e6eef0);--mute:light-dark(#566b73,#93a8b0);--line:light-dark(#dbe4e7,#22383f);--sea:#0f6e8c;--sea2:light-dark(#e3f1f5,#123440);--coral:#ff6b4a;--meal:light-dark(#fff3df,#2b2414);--mealk:light-dark(#8a5a00,#f0c070)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--sea);color:#fff;padding:22px 0 18px;position:relative;overflow:hidden}
+header svg.topo{position:absolute;inset:0;width:100%;height:100%;opacity:.18;pointer-events:none}
+header .wrap{position:relative}
+.kick{font-size:14px;opacity:.9;margin-bottom:6px}
+header h1{font-size:clamp(26px,6vw,42px)}
+.sub{margin:8px 0 0;opacity:.92;font-size:15px}
+.now{margin-top:16px;background:rgba(255,255,255,.12);border-radius:14px;padding:12px 14px;display:grid;gap:4px}
+.now b{color:#ffd2c7;font-weight:600;font-size:13px}
+.now .t{font-family:Sora,sans-serif;font-size:18px}
+.now .v{font-size:14px;opacity:.9}
+</style>
+<header>
+<svg class="topo" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.2"><path d="M-20 160 C60 120 120 190 200 150 S330 90 420 130"/><path d="M-20 140 C60 100 120 170 200 130 S330 70 420 110"/><path d="M-20 120 C60 80 120 150 200 110 S330 50 420 90"/><path d="M-20 100 C60 60 120 130 200 90 S330 30 420 70"/><ellipse cx="320" cy="40" rx="50" ry="22"/><ellipse cx="320" cy="40" rx="32" ry="13"/><ellipse cx="320" cy="40" rx="14" ry="5"/></g></svg>
+<div class="wrap">
+<div class="kick">47th IIG Annual Meet &amp; International Conference</div>
+<h1>GeoVision for Viksit Bharat 2047</h1>
+<p class="sub">15–17 December 2026 · Dept. of Geography, Savitribai Phule Pune University</p>
+<div class="now" id="now" aria-live="polite"></div>
+</div>
+</header>
+
+<style>
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.tabs button{flex:1 0 auto;border:0;background:none;padding:13px 12px;min-height:48px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent}
+nav.tabs button[aria-selected=true]{color:var(--sea);border-color:var(--coral)}
+:root[data-theme=dark] nav.tabs button[aria-selected=true]{color:#7fd0ea}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) nav.tabs button[aria-selected=true]{color:#7fd0ea}}
+.count{display:inline-block;background:var(--coral);color:#fff;border-radius:99px;font-size:12px;padding:0 7px;margin-left:4px}
+</style>
+<nav class="tabs"><div class="wrap" role="tablist">
+<button role="tab" id="t-prog" aria-selected="true" data-v="prog">Programme</button>
+<button role="tab" id="t-ven" aria-selected="false" data-v="ven">Venues</button>
+<button role="tab" id="t-map" aria-selected="false" data-v="map">Map</button>
+<button role="tab" id="t-stay" aria-selected="false" data-v="stay">Stays</button>
+<button role="tab" id="t-find" aria-selected="false" data-v="find">Search</button>
+<button role="tab" id="t-mine" aria-selected="false" data-v="mine">My plan <span class="count" id="mc">0</span></button>
+</div></nav>
+
+<style>
+main{padding:16px 0 60px}
+.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.days button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 6px;min-height:56px;text-align:center}
+.days button b{display:block;font-family:Sora,sans-serif;font-size:16px}
+.days button span{font-size:13px;color:var(--mute)}
+.days button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+.days button[aria-pressed=true] span{color:#d6eef5}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;min-height:36px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tl{display:grid;gap:10px}
+.it{display:grid;grid-template-columns:82px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative}
+.it.meal{background:var(--meal);border-color:transparent}
+.it.meal .ti{color:var(--mealk)}
+.it.live{border:2px solid var(--coral)}
+.it.live::after{content:"Now";position:absolute;top:-9px;right:12px;background:var(--coral);color:#fff;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px}
+.it.past{opacity:.6}
+.tm{font-size:14px;font-weight:600;color:var(--sea);line-height:1.3}
+:root[data-theme=dark] .tm{color:#7fd0ea}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tm{color:#7fd0ea}}
+.tm small{display:block;font-weight:400;color:var(--mute)}
+.ti{font-weight:600;font-size:16px}
+.ve{font-size:14px;color:var(--mute);margin-top:2px}
+.ve button,.lnk{border:0;background:none;padding:0;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.who{font-size:14px;margin-top:6px}
+.note{font-size:13px;margin-top:6px;color:var(--coral);font-weight:500}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px;margin-top:10px}
+.rm{text-align:left;border:1px solid var(--line);background:var(--sea2);border-radius:10px;padding:10px 12px;min-height:44px;display:grid;gap:2px}
+.rm b{font-size:13px;color:var(--sea)}
+:root[data-theme=dark] .rm b{color:#7fd0ea}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .rm b{color:#7fd0ea}}
+.rm span{font-size:14px;line-height:1.35}
+.rm i{font-style:normal;font-size:12px;color:var(--mute)}
+.rm.on{outline:2px solid var(--coral)}
+.star{position:absolute;top:8px;right:8px;border:0;background:none;width:44px;height:44px;font-size:22px;color:var(--mute)}
+.star[aria-pressed=true]{color:var(--coral)}
+.it .ti{padding-right:34px}
+@media(max-width:480px){.it{grid-template-columns:1fr;gap:4px}.tm small{display:inline;margin-left:6px}}
+</style>
+<main class="wrap">
+<section id="v-prog">
+<div class="days" id="days"></div>
+<div class="filters" id="filt"></div>
+<div class="tl" id="tl"></div>
+</section>
+
+<style>
+.vgrid{display:grid;gap:12px}
+.vc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.vc h3{font-size:18px;margin-bottom:4px}
+.vc p{margin:0 0 8px;color:var(--mute);font-size:14px}
+.vc ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.vc li{font-size:14px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px}
+.vc li em{font-style:normal;color:var(--mute)}
+.bld{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.bld h3{font-size:18px}
+.lv{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-top:1px dashed var(--line)}
+.lv:first-of-type{border-top:0}
+.lv>b{font-size:13px;color:var(--mute)}
+.lv div{display:flex;gap:8px;flex-wrap:wrap}
+.door{border:1px solid var(--sea);color:var(--sea);background:var(--sea2);border-radius:8px;padding:8px 12px;font-weight:600;font-size:14px;min-height:40px}
+:root[data-theme=dark] .door{color:#7fd0ea;border-color:#7fd0ea}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .door{color:#7fd0ea;border-color:#7fd0ea}}
+.door.cr{border-style:dashed}
+</style>
+<section id="v-ven" hidden>
+<div class="bld">
+<h3>Department of Geography — rooms by level</h3>
+<p style="margin:4px 0 8px;color:var(--mute);font-size:14px">Tap a room to see every session held in it.</p>
+<div id="levels"></div>
+</div>
+<div class="vgrid" id="venues"></div>
+</section>
+
+<style>
+.mapbox{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#map{display:block;width:100%;height:auto;touch-action:manipulation}
+#map .grid{stroke:var(--line);stroke-width:1}
+#map .txt{fill:var(--mute);font:600 17px Inter,sans-serif}
+#map g[data-pk]{cursor:pointer}
+#map .pin{stroke:var(--card);stroke-width:4}
+#map .pv{fill:var(--sea)}#map .ps{fill:var(--coral)}
+#map .num{fill:#fff;font:700 17px Inter,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#map .lab{fill:var(--ink);font:600 19px Inter,sans-serif;paint-order:stroke;stroke:var(--card);stroke-width:7px;pointer-events:none}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.pcard h3{font-size:20px}
+.pcard .meta{margin:4px 0 10px}
+.dir{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.dir a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:10px;background:var(--sea);color:#fff;text-decoration:none;font-weight:600;font-size:14px}
+.dir a.alt{background:var(--sea2);color:var(--ink)}
+.lbl{font-size:13px;color:var(--mute);margin-top:12px}
+select{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;max-width:100%}
+.est{font-size:15px;margin:8px 0 0}
+.est b{font-family:Sora,sans-serif}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px}
+.pl{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;min-height:52px}
+.pl i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;background:var(--sea)}
+.pl.st i{background:var(--coral)}
+.pl[aria-pressed=true]{outline:2px solid var(--coral)}
+.pl small{display:block;color:var(--mute);font-size:12px}
+.stays{display:grid;gap:12px}
+.dist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.dist div{background:var(--sea2);border-radius:10px;padding:8px 10px;font-size:14px}
+.dist b{display:block;font-family:Sora,sans-serif;font-size:18px}
+.dist small{color:var(--mute)}
+</style>
+<section id="v-map" hidden>
+<div class="filters" id="mvf"></div>
+<div class="mapbox"><svg id="map" viewBox="0 0 600 460" role="img" aria-label="Map of conference venues and guest houses"></svg></div>
+<div class="pcard" id="pcard"></div>
+<div class="plist" id="plist"></div>
+</section>
+<section id="v-stay" hidden>
+<p class="hint">Guest houses for delegates, with distances to registration and the main hall. Walking times are straight-line estimates; tap a mode for live routes.</p>
+<div class="stays" id="stays"></div>
+</section>
+
+<style>
+.sbox{position:relative;margin-bottom:12px}
+.sbox input{width:100%;font-size:16px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
+.hint{font-size:14px;color:var(--mute);margin:0 0 12px}
+.res{display:grid;gap:8px}
+.r{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;display:grid;gap:3px}
+.r .a{font-size:14px;color:var(--mute)}
+.r .m{font-size:13px;color:var(--sea);font-weight:600}
+:root[data-theme=dark] .r .m{color:#7fd0ea}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .r .m{color:#7fd0ea}}
+mark{background:#ffd9cf;color:#10232b;border-radius:3px}
+.empty{color:var(--mute);text-align:center;padding:30px 10px}
+</style>
+<section id="v-find" hidden>
+<div class="sbox"><input id="q" type="search" placeholder="Search papers, authors, chairs, topics, rooms…" autocomplete="off" aria-label="Search the programme"></div>
+<p class="hint" id="qh"></p>
+<div class="res" id="res"></div>
+</section>
+
+<section id="v-mine" hidden>
+<div class="tl" id="mine"></div>
+</section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(5,20,26,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.ov[hidden]{display:none}
+.sh{background:var(--card);color:var(--ink);width:100%;max-width:760px;max-height:88vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:18px 18px 30px;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+@media(min-width:800px){.ov{align-items:center}.sh{border-radius:18px}}
+.shh{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.shh h2{font-size:22px}
+.x{border:0;background:var(--sea2);border-radius:50%;width:44px;height:44px;font-size:20px;flex:none}
+.tag{display:inline-block;background:var(--coral);color:#fff;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;margin-bottom:8px}
+.meta{font-size:14px;color:var(--mute);margin:8px 0 12px}
+.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px;margin-bottom:14px}
+.roles div{background:var(--sea2);border-radius:10px;padding:8px 10px;font-size:14px}
+.roles small{display:block;color:var(--mute);font-size:12px}
+.papers{margin:0;padding-left:22px;display:grid;gap:10px}
+.papers li{font-size:15px}
+.papers li span{display:block;font-size:13px;color:var(--mute)}
+.sbtn{border:1px solid var(--coral);color:var(--coral);background:none;border-radius:10px;padding:10px 14px;font-weight:600;min-height:44px;margin:4px 0 14px}
+.sbtn[aria-pressed=true]{background:var(--coral);color:#fff}
+.foot{font-size:13px;color:var(--mute);text-align:center;padding:10px 16px 30px}
+</style>
+<div class="ov" id="ov" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="sht" id="sh"></div></div>
+<p class="foot">Built from the official conference programme. Plenary lecture titles are still to be confirmed by organisers.</p>
+
+<script>
+{
+const V={
+geo:{n:"Department of Geography",d:"Registration, technical sessions, tea breaks, Day 3 lunch"},
+nam:{n:"Namdeo Sabhagruh",d:"Inauguration, memorial lectures, plenaries, cultural programme, valedictory"},
+gel:{n:"Department of Geology, Auditorium",d:"Day 2 memorial lecture, panel, special session, young geographers, general body"},
+geot:{n:"Department of Geology",d:"Day 2 morning tea"},
+san:{n:"Department of Sanskrit, Lawns",d:"High tea and morning tea"},
+sev:{n:"Sevak Vihar",d:"Breakfast, lunch and dinner"},
+r31:{n:"Room 31, Conference Room (Level 3)",d:"Dept. of Geography"}
+};
+const PL=[
+{k:"geo",n:"Department of Geography",c:[18.5480936260101,73.82715694562121],t:"v",m:"1"},
+{k:"nam",n:"Namdeo Sabhagruh",c:[18.55065411532397,73.82668503338495],t:"v",m:"2"},
+{k:"gel",n:"Department of Geology, Auditorium",c:[18.548398735643424,73.82750773730143],t:"v",m:"3"},
+{k:"geot",n:"Department of Geology",c:[18.5484553941208,73.82725322998813],t:"v",m:"4"},
+{k:"san",n:"Department of Sanskrit, Lawns",c:[18.549831262950114,73.82727709724078],t:"v",m:"5"},
+{k:"sev",n:"Sevak Vihar",c:[18.548259588621594,73.82855449384108],t:"v",m:"6"},
+{k:"acad",n:"Academic Guest House",c:[18.55673435932827,73.82835455597771],t:"s",m:"A"},
+{k:"setg",n:"SET Guest House",c:[18.55661652746331,73.8269228850725],t:"s",m:"B"},
+{k:"spicer",n:"Spicer Guest House",c:[18.564560049940923,73.81839387431849],t:"s",m:"C"},
+{k:"iitm",n:"IITM Guest House (Prithvi The Hall of Residence)",c:[18.541691400416617,73.80451140740956],t:"s",m:"D"}];
+const P=k=>PL.find(x=>x.k===(k==="r31"?"geo":k));
+const ROOMS={12:1,13:1,31:3,32:3,35:3,42:4,44:4};
+const S=(id,room,theme,chair,co,rap,inc,vol,p)=>({id,room,theme,chair,co,rap,inc,vol,p});
+const T1=[
+S("1-A",12,"Sustainable Urban Futures, Smart Cities, and Urban-Rural Linkages","Prof. Devendra Singh","Dr. Bharat Gadakh","Dr. Sanjay Kumar","Dr. Yogesh Badhe, Ms. Vanita Kokate","Mr. Abhishek Barvekar, Ms. Amita Killekar",[
+"Assessing Smart Cities Mission Performance: A Comparative Evaluation of Varanasi and Prayagraj|Hari Priya",
+"Assessing the Impact of Urbanisation and Vegetation Change on Thermal Stress in Tiswadi, Goa (1995-2025)|Dilisha Dilip Naik, Deepak Kumbhar",
+"Changing Patterns of Urban Heat Stress in Pune, India: A Five-Decade Assessment of Thermal Trends and Urban Morphological Influences|Manasi Desai, Amit G. Dhorde",
+"Geographical Perspectives on Street Vendors and Vending Zones: A Case of Balasore City, Odisha|Rabi Narayan Behera, Rosaline Das",
+"Green Spaces for Healthy Ageing: Spatial Disparities and Network Accessibility of Urban Parks for the Elderly in Pune Municipal Corporation, Pune|Anisha Kumari, Virendra Nagarale",
+"Land–Livelihood Dynamics in Peri-Urban Spaces of West Bengal: Assessing Opportunities and Challenges through SWOT–AHP Analysis|Sankar Paul, Sasmita Rout",
+"Ranchi's Smart City Footprint and Tribal Peri-Urban Dynamics: Assessing Urban-Rural Linkages and Socio-Spatial Integration|Stuti Priya Minz"]),
+S("1-B",13,"Sustainable Urban Futures, Smart Cities, and Urban-Rural Linkages","Prof. Sunil Gaikwad","Dr. Nanabhau Kudnar","Dr. Purva Yadav","Ms. Priyanka S Hingonekar, Mr. Tushar Raut","Mr. Abhishek Kamble, Ms. Asavari Waze",[
+"Rural-Urban Transition and Livelihood Linkages in a Fifth Schedule Area: Evidence from Araku Valley, Andhra Pradesh|Boyina Jahnavi",
+"Smart Cities for a Better and Sustainable Future|Rajendra Sitaram Pawar",
+"Spatial Equity and Last-Mile Accessibility Analysis of Pune Metro Stations Using Network Analyst GIS Tools|Sushma Naik, Samiksha Wagh, Sanjay Patil",
+"Spatial Pattern and Organisation of Urban Parks in Jaipur City|Shrija Bansal, C.V. Dhabriya",
+"Urban Expansion, Surface Thermal Environment, Atmospheric Pollution and Urban Cooling Potential: An Integrated Multi-Temporal Remote Sensing and InVEST Analysis of Kanpur, India (1995-2025)|Durgesh Kurmi, Ravindra Medhe",
+"Urban Expansion, Vegetation Change and Surface Temperature Dynamics in Chandrapur: A Remote Sensing Approach|Shrunkhala Dilip Kamble, Anargha Amit Dhorde",
+"Urban Green Space Dynamics in Panvel Municipal Corporation: A Spatio-Temporal NDVI-Based Assessment (2005-2025)|Dhanshree S. Nikumbh, Swarn Singh, Bharat L. Gadakh, C. K. Kudnar"]),
+S("1-C",32,"Rural Transformation, Spatial Planning, and Regional Development","Prof. Rajeshwari Jaglan","Dr. Ibabet Hynniewta","Dr. Pradyumna Joshi","Ms. Adarshi Sharma, Ms. Sanika Khairnar","Mr. Amol Gangurde, Ms. Binota Mondal",[
+"Comparative Geostatistical Analysis of Rural Development Using Composite Rural Development Indices: A Case Study of Rural Settlements in India|Swapnil Sanjay Sarandkar, Lalit Thakare",
+"Dam-Induced Irrigation, Agricultural Transformation and Agrotourism Development: A Socio-Spatial Analysis of Tourism Resources and Rural Livelihoods in Junnar Tehsil, India|Vanita Y. Kokate, Sudhakar D. Pardeshi",
+"Directional Dynamics of Built-up Area Expansion in Samastipur City, Bihar: Decadal Gradient Direction Analysis, 2005 to 2025|Abhishek Anand, Arjun Baban Doke",
+"Empowering Rural Livelihoods through Geospatial Assessment of Strawberry Cultivation in Dindori Tahsil, Nashik (MS)|Bharat Laxman Gadakh",
+"Platform Economy as an Enabler of Spatial Transformation: A Case Study of the Delhi-NCR|Nidhi Singh",
+"Potency of Craft Based Economic Activity in Employment Generation and Empowerment of Rural Community in Context of Viksit Bharat 2047: A Case of Wooden Doll Craft of Purba Bardhaman District, West Bengal|Sumana Sarkar",
+"Rethinking Primitive Accumulation: Neoliberal Development, Agrarian Dispossession and the POSCO Stalemate in Odisha, India|Animesh Roy, Mukesh Singh, Dhiraj Barman"]),
+S("1-D",35,"Transport Geography, Connectivity and Infrastructure Futures / Industrial Geography, Innovation Corridors and Economic Transformation","Prof. Manisha Tripathi","Dr. Sonam Lama","Dr. Govind Singh","Mr. Sagar Mahalle, Mrs. Shweta Sharma","Mr. Dnyanesh Ransing, Ms. Chanchal Yadav",[
+"A Spatial Patterns of Road Network Connectivity and Settlement Integration in Jalpaiguri District of West Bengal|Mamoni Das",
+"Analysis of Emerging Sub-state level Regional Clusters in Unemployment Pattern and Spatial Determinants, 2017-18 to 2024-25|Tania Debnath",
+"Measuring Accessibility of Howrah Municipal Corporation in Waterlogging Conditions: A GIS Based Approach|Aritra Biswas, Bulti Das, Eshita Boral",
+"Modelling Planning Drivers and Spatial Transformation in Emerging Growth Hub City-Regions: A GIS-Based Framework for Viksit Bharat 2047|Shweta Parmar, Ravin M. Tailor",
+"Reconceptualising Transit Ridership Through Locational Utility: A Case Study of Kolkata’s MRTS|Aisharya Bhattacharjee, Purva Yadav",
+"Urban Logistics in Delhi: Spatial Decentralisation, Intra-City Freight and Cold-Chain Operations|Debesh Sahu",
+"Urban Transformation and Production of Labour in a Neoliberalising City in India|Dhiraj Barman, Sudipta Sarkar"]),
+S("1-E",42,"Tourism Geography and Sustainable Destination Development","Prof. Lubna Siddiqui","Dr. Anju Gupta","Dr. Mahendra Korade","Dr. Manasi Desai, Ms. Harshada Jadhav","Mr. Girish Bankar, Ms. Dipali Nagargoje",[
+"Balancing Footsteps and Ecosystems|Ibabet Hynniewta, Samuel Rohlimpuia Chhangte",
+"Geo-Tourism Potential and Sustainable Destination Development in the Tribal Landscapes of Palghar District, Maharashtra: Pathways Towards Viksit Bharat 2047|Dattatraya Vilas Harpale, Smita Shaligram Harane",
+"Multi-Criteria Site Suitability Analysis of Trekking Tourism in Akole Tehsil of Ahilyanagar District, Maharashtra (India)|Mengal Anil Rambhau, Bhagat Vijay Shivaji, Madhe Kailas Mangesh, Gawari Vijay Dattu, Naikwadi Manisha Bhausaheb",
+"Tourism and Sustainable Community Development in Benaulim, Goa: Social and Economic Perspectives|Ashlean Fernandes, Adrian Ferro",
+"Tourism Geography and Heritage Route Optimization for Sustainable Destination Development: A Case Study of the Marathwada Region, Maharashtra|Mrinal G Kashid",
+"Impact of Tourism in Coastal Land Use Pattern of Digha Coastal Tract in East Coast of India|Satabdi Roy, Surendra C Thakurdesai",
+"Strategic Ecotourism Assessment of a Riverine Protected Area: A SWOT Analysis of Dibru-Saikhowa National Park, Assam|Banashree Rajkhowa, Suman Singh"]),
+S("1-F",44,"GeoAI, Drone Technologies, Spatial Intelligence, and Digital Twins / Geospatial Technologies for Viksit Bharat 2047 / Geo-computation, Cloud GIS, and High-Performance Spatial Computing","Prof. Sanjukta Sattar","Dr. Ganesh Madhe","Dr. Somasis Sengupta","Ms. Labani Saha, Ms. Sai Shelar","Mr. Karan Kambale, Ms. Divyanka Ghuge",[
+"Advanced Geospatial Technology Solutions by Digital Twin (DT) in Smart City Planning-Example of Amaravati in Andhra Pradesh|V Raghavaswamy, P Sampath Kumar",
+"Geospatial Big Data Analytics for Sustainable Development Goals in the Context of Viksit Bharat 2047|Ajay Tiwari",
+"GIS-Based Assessment of Potential Crop Damage Associated with Tropical Cyclone Remal (2024) in South 24 Parganas, West Bengal|Barsha Mondal, Medhe Ravindra Sampat",
+"Machine Learning Based Landslide Susceptibility Assessment Using RF and SVM Model in Reasi District, Kashmir, India|Rajat Bar, Ram S. Kolapkar, Gaurav Gamre, Anargha Amit Dhorde",
+"Multi-Decadal Dynamics of Mangrove Extent and Health along the Dharamtar Creek, Maharashtra, India|Ram S. Kolapkar, Anargha A. Dhorde",
+"Role of Geospatial Technology in Development of Mining Sensitivity Index of Watershed|Deeksha Mishra",
+"Thinking Beyond Population for Electoral Delimitation: Geographical Compactness as a Measure for Inclusive and Objective Constituency Boundaries|Seema Jalan, Shailesh Chaure"])];
+const T2=[
+S("2-A",12,"Climate Change, Adaptation and Resilient Landscapes","Prof. Priti Daspattanayak","Dr. Anil Landge","Dr. Rabi Narayan Behera","Dr. Yogesh Badhe, Ms. Vanita Kokate","Mr. Mayur Mankar, Ms. Ibansabet Dohtdong",[
+"Assessing the Influence of Climate Variability on Agricultural Productivity in the Bhima River Basin|Vrushali Bangar, Amit G. Dhorde",
+"Assessing the Urban Heat Island Effect of Airport Infrastructure Using Land Surface Temperature and Urban Heat Island Intensity Index: A Case Study from Pune, Maharashtra|Avanti Pawar, Lalit Thakare",
+"Bridging the Gap Between Observed Climatic Trends and Farmers’ Perceptions: Evidence from a Coastal Farming Community in West Bengal, India|Srija Das, Mary Tahir",
+"Changing Heat-Wave Duration and Frequency over India during 1970–2025: A Comparative Analysis of ERA5 and IMD Gridded Temperature Data|Rukhmini Gadhave, Hemlata Patel",
+"Changing Patterns of Winter Cold Stress in the Western Himalayas|Tanmay Sanjay Jadhav, Amit Gulabrao Dhorde",
+"Warming without Wetting: Spatio-Temporal Transformation of Climate Extremes over Mainland India, 1951–2025|Debdeep Bhattacharyya"]),
+S("2-B",13,"Climate Change, Adaptation and Resilient Landscapes","Prof. Mohammad Hassan","Dr. Kiran Kumbhar","Dr. Sasmita Rout","Ms. Priyanka S Hingonekar, Mr. Tushar Raut","Mr. P V Vighnesh Swamy, Ms. Imasha Kawindhya Lakshani Perera",[
+"Examining the Relationship Between Land Surface Temperature, Vegetation and Built-up in Urban Areas Using GWR-Based Analysis: A Case Study of Dehradun City|Ravi Kumar",
+"Historical and Projected Extreme Rainfall Characteristics in the Bengaluru Metropolitan Region|Diya Vinod Kumar K, S Sreekesh",
+"Hotspots of Climate Stress and Adaptive Capacity in High-Altitude Villages of Western Himalaya, Lahaul-Spiti District|Ravindra G. Jaybhaye, Shweta Sharma",
+"Perceived Climate Change, Natural Resource Degradation and Community Adaptation in the Himalayan Region, India|Manisha Tripathi",
+"Tree-Ring–Climate Relationships at Phedang, Sikkim Himalaya: Insights into Past Climate Variability|Sagar Dipak Mahalle, Avinash M. Kandekar, Swapnil S. Vyas, Rohan Shetti, Sanika Kishor Khairnar",
+"Unravelling Rainfall Variability and Long-Term Trends in Uttarakhand, India: A Spatio-Temporal Analysis|Anju Dhanda, Anju Gupta"]),
+S("2-C",32,"Geomorphology, Land Degradation and Environmental Change","Prof. Narendra Kumar Rana","Dr. Sandeep Bhise","Dr. MD Zaidy","Ms. Adarshi Sharma, Ms. Sanika Khairnar","Mr. Prashant Durgude, Ms. Lawannya Jambotkar",[
+"A Spatial Analysis of Soil Loss for Village-Level Prioritization and Conservation: A Case Study of Niphad Tehsil, Maharashtra|Priyanka B. Bochare, Dnyaneshwar N. Pawar",
+"Air Pollution Dynamics and Climate Interactions over Delhi NCR Using Satellite and Ground-Based Observations|Md Shahid Ali, Lubna Siddiqui, Mohammad Itahdur Ali, Manirul Mia, Ayesha Siddika, Hasan Raja Naqvi",
+"Landslide Susceptibility Assessment Using Frequency Ratio (FR) Model in the Upper Koyna River Basin, Western Maharashtra, India|Yuvraj Uttam Kadam, Namdev Vasant Telore",
+"Mapping and Quantifying Soil Erosion Risk Using RUSLE: Temporal Trend in Nashik Region, Maharashtra, India (2001-2021)|Amol Laxman Bhagat",
+"Soil Erosion and Multi-Decadal Vegetation Dynamics as Indicators of Land Degradation in the Beas River Basin, Western Himalaya: A Cloud-Based Geospatial Assessment|Sunil Kumar, Shruti Kanga",
+"Spatiotemporal Assessment of Aridity and Moisture Availability in Maharashtra State, India Using Geospatial Techniques|Nideshkumar Dhawale, Hemlata Patel, Amit Dhorde",
+"Applicability of Revised Universal Soil Loss Equation (RUSLE 3D) and the Sediment Delivery Distributed model (SEDD) to understand the soil erosion scenario in Warna River basin, Maharashtra through Geospatial tools|Vinaya Susware, Vidya Chougule, Sunil Bhosale, Govardhan Ubale, Nilesh Susware"]),
+S("2-D",35,"Mountain, Forest, Biodiversity Conservation, and Ecosystem Restoration / SDGs, Policy Frameworks and Viksit Bharat 2047","Prof. Seema Jalan","Dr. Sumana Sarkar","Mr. Ram Kolapkar","Mr. Sagar Mahalle, Mrs. Shweta Sharma","Mr. Priyanshu Gupta, Ms. Nitisha Kalbande",[
+"Deciphering Climate Response in Teak (Tectona grandis) from Maharashtra, Western India|Sanika Khairnar, Uttam Pandey, Avinash Kandekar, Swapnil Vyas",
+"Forest Biomass and Carbon Storage Potential in Sonamukhi C.D. Block, West Bengal: Integrating In-situ Measurements and Remote Sensing Indices for a Multi-temporal Village-Level Biomass Inventory|Rajesh Hansda",
+"Geointelligence-Based Framework for Sustainable Water Management, Pune City, India|Deepa D Naik, Navendu Chaudhary",
+"Physiographic Determinants of Sacred Grove Distribution in Goa, India: A GIS-Based Terrain and Hydrological Analysis|Dixita Chandrakant Shinde",
+"Spatio-Temporal Dynamics of Human-Wildlife Conflict in Junnar Forest Division, Maharashtra: A Geospatial Approach|Shashwat P. Ghuge, Yogesh P. Badhe, Ravindra G. Jaybhaye",
+"Spatio-Temporal Land-Cover Dynamics and Integrated Ecological Hotspots in the Shivalik Foothills and Adjoining Plains of Haryana, India (1990–2025)|Deepak, Shruti Kanga",
+"Vertical Farming in India: Economics, Subsidy Disparities, and Policy Pathways for Urban Food Security|Amey A. Pingale"]),
+S("2-E",42,"Environmental Governance and Regenerative Sustainability / Renewable Energy, Green Energy, Energy Transition, and Sustainability","Prof. Sachin Deore","Prof. Dnyaneshwar Pawar","Dr. Shikha Singh","Dr. Manasi Desai, Ms. Harshada Jadhav","Mr. Rohan Kawade, Ms. Pooja Londhe",[
+"Community Participation in Pond Restoration: An Assessment of Baghauli Block, Sant Kabir Nagar, Uttar Pradesh|Dr Neha Singh",
+"Ethanol-Based Energy Transition and Environmental Sustainability in Maharashtra: A Geographical Perspective|Sandeep Balasaheb Bhise, Sharad Anna Dhat, Mohan K. Shelar",
+"Solid Waste Management Disparities and Human Resource Challenges: A Case of Baleshwar City, Odisha|Sasmita Rout, Inuuleena Das",
+"Spatio-Temporal Analysis and Modelling of PM2.5 Using Satellite-Derived AOD and Meteorological Parameters: A Case Study of Mumbai and Pune|Shreeyash Kharat",
+"Understanding Youth Perceptions of Environmental Quality and Heritage Conservation in Sustainable Tourism Development: A Case Study of Pushkar, Rajasthan|Shelly Shekhawat",
+"Urbanization, Urban Green Spaces and Quality of Life in Lucknow City: Towards a Sustainable Urban Future|Mohini Verma, Seema Tiwari"]),
+S("2-F",44,"Fluvial Geomorphology, Flood Hazards, and River Basin Management","Prof. Pramodkumar Hire","Prof. Namdev Telore","Dr. Lalit Thakre","Ms. Labani Saha, Ms. Sai Shelar","Mr. Rohit Bhos, Ms. Pranjali Prabhune",[
+"A Scientific Appraisal of the Fluvial Geomorphology of the Rajmahal Highlands Jharkhand India|Shashi Bhushan, Devendra Prasad Singh",
+"A Sub-Basin Level Assessment for Discharge Contribution to Floods in Upper Krishna River Basin, Maharashtra: A Geospatial Approach|Tushar Prakash Raut, Sudhakar D. Pardeshi, Suchitra S. Pardeshi",
+"Assessment of Geomorphic Status and Recovery Potential of a Regulated River in Eastern India|Sonam Lama, Abhishek Ghosh, Sunil Kumar De, Priyank Pravin Patel",
+"Basal Conglomerate Provenance Determination Using Multi-Proxies Signatures, Meghalaya, India|Kulhiu Mero",
+"Comparative Assessment of Flow-Routing Algorithms across Variable Terrain Conditions in the Gadadhar River Basin, West Bengal, India|Adrita Talapatra, Narendra Kumar Rana",
+"Geomorphic Controls on Groundwater Potential: A Comparative GIS-Based Assessment of the Ruparail Basin, Rajasthan, India|Shubham Soni, Priyanka S. Hingonekar, Sudhakar D. Pardeshi",
+"Longitudinal Profiling of Annual and Seasonal River Water Temperature of the Yamuna in Delhi, India|Sakshi, Ashwani Kumar Agnihotri"])];
+const T3=[
+S("3-A",12,"Water Security, Watershed Management, and Hydrological Futures / Fluvial Geomorphology, Flood Hazards, and River Basin Management","Prof. Anargha Dhorde","Prof. Dhanashri Shinde","Dr. Kulhiu Mero","Dr. Yogesh Badhe, Ms. Vanita Kokate","Mr. Sahebrao Devhare, Ms. Prapti Dargude",[
+"Hydromorphological and Aquatic Biodiversity Assessment of the Wainganga River Basin Using GIS and Field Investigations|Nanabhau S. Kudnar",
+"Impact of Rice Cultivation on Groundwater Levels in Haryana|Dev Karan",
+"Riverbank Instability and Channel Morphological Change along the Hooghly River from Nabadwip to Gadiara, India (1985-2025)|Ayesha Siddika, Lubna Siddiqui, Manirul Mia, Mohammad Itahdur Ali, Md Shahid Ali, Hasan Raja Naqvi",
+"Short-Term Channel Adjustments Driven by Anthropogenic Landforms: Insights from Regulated and Unregulated River Reaches in Eastern India|Abhishek Ghosh, Sonam Lama, Priyank Pravin Patel, Sunil Kumar De",
+"Spatial Variability of Sediment Yield in the Mulshi Reservoir Catchment, Maharashtra, India|M. S. Khobragade, Gajanan Dhobale",
+"Spatio-Temporal Dynamics and Association of Non-Physiographic Factors Affecting Groundwater Variability in Haryana: 1994-2024|Praneet Kaur, Kulvinder Kaur",
+"Structural Fingerprints in Fluvial Networks: Dykes Control of Stream Junction Angles in the Rangavali Basin, Northern Maharashtra|Sandeep Balasaheb Bhise, Sudhakar D. Pardeshi, Suchitra Sudhakar Pardeshi"]),
+S("3-B",13,"Fluvial Geomorphology, Flood Hazards, and River Basin Management / Blue Economy, Coastal Systems, Marine Systems, and Ocean Governance","Prof. Sudhakar Pardeshi","Prof. Dattatraya Harpale","Dr. Taniya Debnath","Ms. Priyanka S Hingonekar, Mr. Tushar Raut","Mr. Shashwat Ghuge, Ms. Pratiksha Gogare",[
+"Spatio-Temporal Dynamics of Ecological Quality in an Intermittent River Basin: An RSEI-Based Assessment of the Punpun River Basin|Anjani Kiran, Narendra Kumar Rana, Vishwambhar Nath Sharma",
+"A Study of Genesis and Recurvature of Cyclone Remal|Mahendra S. Korade",
+"Assessment of Coastal Erosion in Sundarban Biosphere Reserve, India Using Geospatial Techniques and Ensemble Machine Learning Models|Rehan Ali",
+"Assessment of Spatial Distribution of Microplastic Contamination in Flamingo Feeding Habitats in Navi Mumbai Thane Creek Landscape|Sunny Laxman Yadav, Swapnil Vyas",
+"Blue Economy in Gujarat: Transforming Coastal Resources into Sustainable Opportunities|Sangeeta Jha, Shankar Jha",
+"Seasonal Sediment Characteristics of the Varsoli and Valvati Tidal Inlets of the Konkan Coast, India|Badal S. Lad, Anargha A. Dhorde",
+"Shoreline Change along the Jagatsinghpur–Kendrapara Coast, Odisha (1990–2026): Is There a Link with Sea-Level Anomalies?|Kanad Biswas, Sudhakar Pardeshi"]),
+S("3-C",32,"Population Dynamics, Migration, and Human Development","Dr. Vijaya Khairkar","Prof. Ganesh Chavan","Mrs. Lyiana Fernandes","Ms. Adarshi Sharma, Ms. Sanika Khairnar","Mr. Shrijay Dargude, Ms. Priyanka Sonawane",[
+"Anganwadi Infrastructure and Workers’ Challenges: Assessing Facilities and Working Conditions in Nagar Panchayat Nichlaul, Uttar Pradesh|Vivek Jaiswal",
+"Changing Fertility Preferences and Family Planning Behaviour in West Bengal|Adriza Dutta, Jogindar Singh Chauhan",
+"Ethnic Identity, Segregation and Assimilation in Urban Space: A Neighbourhood-Level Settlement and Socio-Cultural Analysis of Tribes And Non-Tribes in Agartala, Northeast India|Peter Prasanta Debbarma, Rabi Narayan Behera",
+"Evolution of Research on Tribal Issues in Jharkhand: A Bibliometric Analysis of the SCOPUS Database|Sanjay Kumar, Apala Saha, Rajeeb Samanta, Biswajit Kar",
+"From Migration to Settlement: Housing Conditions, Residential Mobility and Human Development among Tribal Migrant Descendants in an Indian Steel City|Ajay Murmu",
+"Population and Parliamentary Representation in India: A Historical-Spatial Analysis, 1951-2024|Vishal D. Chopade, Ravindra G. Jaybhaye, Komal Turkar",
+"Geographies of Tribal Heritage: A Case of Saora Community of Eastern Odisha|Sasmita Rout, Rajkumari Mandal"]),
+S("3-D",35,"Agricultural Sustainability, Climate-Smart Agriculture, and Food Security / Population Dynamics, Migration, and Human Development","Prof. Sutapa Sengupta","Dr. Farhana Khatun","Dr. Neha Singh","Mr. Sagar Mahalle, Mr. Tanmay Jadhav","Mr. Shubham Dongare, Ms. Radhika Kanojiya",[
+"Agricultural Regionalization of Sivasagar District Using Weaver’s Method: A Spatial Perspective for Sustainable Rural Development|Susmita Roy Karmakar, C.K. Kudnar",
+"Agriculture Vulnerability Due to Erratic Weathers Variations in Mirzapur District, U.P., India|Shikha Singh",
+"Socio-Cultural Profile of Gawada, Kunbi, Velip and Dhangar Communities in Canacona, Goa: A Geographical Perspective|Savita Vishwakarma, Adrian Ferro",
+"Spatial Heterogeneity in Multidimensional Standard of Living in Marathwada, Maharashtra, India: Insights from Moran's I and LISA|Komal Laxman Turkar, Ravindra G. Jaybhaye, Vishal D. Chopade",
+"Urban Flooding, Social Vulnerability and Risk: A Sociological Study in South Assam|Jayeeta Sen",
+"Urban Magnetism and Migration Dynamics in Chennai: An Analysis of Migration Patterns, Trends and Determinants, 2001–2011|Gawari Ajay Ashok, Jadhav Anjali Devchand, Pardeshi Suchitra Sudhakar",
+"Spatial Analysis of Agricultural Crop Diversification in Pune District: A Regional Perspective|Shashikant Memane"]),
+S("3-E",42,"Renewable Energy, Green Energy, Energy Transition, and Sustainability / Agricultural Sustainability, Climate-Smart Agriculture, and Food Security","Prof. Suchitra Pardeshi","Prof. Nitin Mundhe","Mr. Shivaji Kokate","Dr. Manasi Desai, Ms. Harshada Jadhav","Mr. Shubhankar Shinde, Ms. Ritika Wankhade",[
+"Rural Household Energy Transition and Fuel Choice in Southern Kebbi State, Nigeria: An Energy Ladder and Energy Stacking Perspective|Muhammad Yazid Abubakar, Dhanashree Suresh Shinde",
+"Food Insecurity through 24-Hours Dietary Recall Method (24-HDR) and Household Dietary Diversity Score (HDDS): An In-Depth Analysis of Rural India|Md Naiyer Zaidy, Satbir Singh, Mohmmad Shareef Khan",
+"Methodological Evolution in Agro Tourism Research: Emerging Directions for Spatial Intelligence, Sustainability and Rural Development|Nitin B. Borse, Bharat L. Gadakh",
+"Soil Site Suitability Evaluation and Spatial Mapping for Major Crops in Chandwad Tahsil, Maharashtra|Dnyaneshwar Narayan Pawar",
+"Spatio-Temporal Evaluation of Agricultural Marketing: A Case Study of Goa Bagayatdar Sahakari Kharedi Vikri Saunstha Maryadit|Lyiana Fernandes",
+"Sustainable India’s Agriculture: Analytical Study of Maharashtra’s Food Crops|Pradyumna Shashikant Joshi"]),
+S("3-F",44,"Gender, Space, and Development","Prof. Manojkumar Devne","Prof. Avinash Shelar","Dr. Adrian Ferro","Ms. Labani Saha, Ms. Sai Shelar","Mr. Toshikesh Nimsatkar, Ms. Samiksha Wagh",[
+"Distance, Transport and Access to Higher Education among Rural Scheduled Tribe Girls in Dungarpur, Rajasthan|Fateh Singh, Govind Singh",
+"Mapping Intersectional Spaces: How Rural-Urban Educational Migration Shapes the Lived Experiences of Marginalized Women in Higher Education|Rohit Yadav",
+"Marginality and Access to Higher Education among Girls in India: Evidence from National Sample Survey Data|Farhana Khatoon",
+"Spatial and Temporal Dynamics of Women's Empowerment and Socio-Environmental Inequality across Maharashtra, India: A Climate-Sensitive Geospatial Assessment (1991–2011)|Mr. Ankush Chakraborty, Medhe Ravindra Sampat",
+"Growth Rate of Crimes Against Women in Akole Taluka, Ahilyanagar (Ahmednagar) District, Maharashtra|Swati Laxman Sagar, Popat Sawleram Kudnar"])];
+const T4=[
+S("4-A",12,"Public Health Geography and Spatial Epidemiology","Prof. Shivaji Pacharne","Prof. Popat Kudnar","Dr. Jogindar Chauhan","Dr. Yogesh Badhe, Ms. Vanita Kokate","Mr. Ujjwal Tripathi, Ms. Sharvari Karve",[
+"ASHAs at the Threshold: Care, Belonging and Everyday Negotiations of the City|Mayuri Samant, Sanjana Santosh, Sayak Dutta, Sumit Kane",
+"Effect of Industrial Effluent on Lake Water Quality within Miraj Kupwad Industrial Area of Sangli District Maharashtra (India)|Kiran Sharad Kumbhar, Rushikesh B. Golekar, Shivaji Pundlik Kokate, Sanmati C. Bedage",
+"Geographic Disparities and Spatial Clustering of Tuberculosis among the Elderly Population in India: Evidence from NFHS-5|Bijoy Bhattacharjee",
+"GIS-Based Spatial Assessment of Healthcare Accessibility in Sanguem Taluka, Goa: Implications for Inclusive and Resilient Development|Synetra Pereira, Adrian Ferro",
+"Healthcare Accessibility and Utilisation among Slum Dwellers in Prayagraj City, Uttar Pradesh|Saurabh Prajapati, Farhana Khatoon",
+"Spatiotemporal Clustering and Hotspot Detection of Malaria Incidence in India: A GIS-Based District-Level Analysis|Shivam Tale, Vijaya P Khairkar",
+"Traffic Congestion, Micro-Scale Air Pollution Hotspots, and Respiratory Health Vulnerability in Pune, India|Shivaji Ramchandra Pacharane"]),
+S("4-B",13,"Multi-Hazard Risk Assessment, Floods, Droughts, and Extreme Events","Dr. Jayeeta Sen","Dr. Uttam Pawar","Dr. Mudassar Jamadar","Ms. Labani Saha, Ms. Sai Shelar","Mr. Umesh Hange, Ms. Shruti Satpathi",[
+"A Geospatial and AHP-Based Assessment of Landslide Susceptibility and Village-Level Risk Along the Dharasu-Yamunotri Route, Western Himalaya, India|Avinash Maruti Kandekar, Suraj Landage",
+"Geospatial Reconstruction of the 2026 Langtang Lirung Cryosphere–Fluvial Hazard Cascade|Vanya Bajpai",
+"GIS-based Frequency Ratio and Shannon’s Entropy Models for Food Risk Zone Identification in Ghataprabha Basin, Western India|Uttam Vishnu Pawar",
+"Global Trends and Future Directions in Flood Risk Research (2001-2025)|Vivek Kumar Rao, Koyel Paul",
+"Landslide Susceptibility Mapping Using Random Forest Model: A Case Study of Chamba District, Himachal Pradesh, India|Prashant Vashishth",
+"Reconstruction of the August 2026 Ice-Rock Avalanche and Flood in the Bhote Koshi-Trishuli River System, Nepal: A Numerical Modelling Approach|Nabanita Datta"]),
+S("4-C",32,"Disaster Governance, Early Warning Systems, and Resilience Planning / Disaster Risk Reduction and Geospatial Resilience Planning / Multi-Hazard Risk Assessment, Floods, Droughts, and Extreme Events","Prof. Sanjay Patil","Dr. Hemlata Patel","Mr. Abhinav Khare","Ms. Adarshi Sharma, Ms. Sanika Khairnar","Mr. Vasudev Dhuwadhapare, Ms. Snehal Masal",[
+"Institutional Urban Flood Resilience and Governance Gaps in Kolkata Municipal Corporation|Biswajit Bar, Dipendra Nath Das",
+"Flood Susceptibility Assessment Using AHP and Multi-Temporal Sentinel-1 SAR-Based Village-Level Inundation Analysis in Khagaria District, Bihar, India|Madhubala Priya, Umesh Potekar, Nitin Mundhe",
+"Household Flood Exposure, Socioeconomic Impacts and Service Conditions in Kolkata Municipal Corporation|Biswajit Bar, Dipendra Nath Das",
+"Mapping Cyclone Vulnerability Along the Gujarat-Maharashtra Coast|Hemlata Patel, Samta Gaikwad",
+"Seasonal and Multi-Resolution Spatiotemporal Variability of Lightning Activity over Odisha, India: Implications for Geospatial Hazard Resilience|Debdeep Bhattacharyya, Manoranjan Mishra",
+"Spatial and Temporal Aspects of Earthquakes in and Around the Nashik District, Maharashtra, India|Pramodkumar Shivajirao Hire, Abhinav Milind Khare, Harshada Vilas Pingale",
+"Identification and Mapping of Forest-Fire-Susceptible Zones in Dhebewadi, Maharashtra|Sayali Kulkarni, Sachin J. Deore"]),
+S("4-D",35,"Climate Risk Assessment, Adaptation Planning, and Community Resilience","Prof. Mervin Dharmasiri","Mr. Nitin Borse","Mr. Amay Pingale","Mr. Sagar Mahalle, Mr. Tanmay Jadhav","Ms. Sumedha Dhawral, Ms. Sonawane Jagruti",[
+"Assessing Interstate Disparities in Municipal Solid Waste Management Performance Across India|Mrinal De",
+"Bioremediation of Hexavalent Chromium (Cr(VI)) in the Leather Tanning Context in and around Mumbai: A Corrected Secondary Data Review and Research Roadmap|Dipali Dattatray Suryawanshi, B.L. Gadakh, P.M. Nalawade",
+"Culture, Landscape, and Conservation: An Ethnoecological Study of Sustainability among the Bharia Tribe of Madhya Pradesh|Dharmendra Kumar Ahirwar, Ruchika Singh",
+"Fostering Future-Ready Citizens for Viksit Bharat 2047: The Effectiveness of Activity-Based Geography Education among Standard V Students at Bhatikar Model High School, Margao, Goa|Tirtha Karmali, Dwayne R. Fernandes",
+"Morphological Changes in Sagar Island, Indian Sunderban: Landuse Changes and Human Adaptation|Somasis Sengupta, Prakash Mistri",
+"Spatial Patterns and Drivers of Social Vulnerability to Climate Extremes among Scheduled Tribes in Jharkhand, India|Riya Bose, Anand Kumar, Narendra Kumar Rana"]),
+S("4-E",42,"Any Other Topic Related to the Theme of the Conference","Prof. Virendra Nagarale","Prof. Arjun Doke","Dr. Deeksha Mishra","Dr. Manasi Desai, Ms. Harshada Jadhav","Ms. Unnati Dhodi, Ms. Soumya Acharya",[
+"Highway Development in Eco-Sensitive Tribal Landscapes: A Critical Study of PESA Implementation, Land Acquisition and Environmental Governance in the Bhimashankar Region, Maharashtra|Pradip Sitaram Joshi, Rajashree Dnyaneshwar Chaudhari, Nishikant Sakharam Kudale, Ravindra Sampat Medhe",
+"Stone Crafts and Workers of Odisha and West Bengal: A Geographical Perspective|Jahar Lal Giri, Rabi Narayan Behera",
+"Structural Transformation of India’s Workforce, 1961–2011: A Geographical Analysis|Kabirul Sk, Rabi Narayan Behera"])];
+
+const meal=(s,e,t,v,note)=>({s,e,t,v,k:"meal",note});
+const DAYS=[
+{n:1,date:"2026-12-15",wd:"Tue",lab:"15 Dec",items:[
+meal("08:15","10:00","Registration & Breakfast","geo","Collect your kit and ID badge at the registration desk"),
+{s:"10:00",e:"11:00",t:"Inauguration",v:"nam",k:"key",note:"Venue change: please assemble at Namdeo Sabhagruh by 09:50 AM",ppl:[["Chief Guest","Dr. A. Suryachandra Rao (Director, IITM)"],["President, IIG","Prof. R. B. Bhagat"],["Convener","Prof. Amit Dhorde"],["Secretary General, IIG","Prof. Sudhakar Pardeshi"],["Organizing Secretary","Dr. Avinash Kandekar"],["Session incharge","Dr. Hemlata Patel, Dr. K. Rajakokila"]]},
+meal("11:00","11:30","High Tea","san"),
+{s:"11:30",e:"12:30",t:"Prof. K. R. Dikshit Memorial Lecture",v:"nam",k:"key",ppl:[["Speaker","Prof. Ravindra Jaybhaye"],["Chair","Prof. Debendra Kumar Nayak"],["Session incharge","Dr. Ravindra Medhe, Dr. K. Rajakokila"]]},
+{s:"12:30",e:"13:30",t:"Prof. A. B. Mukerji Memorial Lecture",v:"nam",k:"key",ppl:[["Speaker","Prof. M. S. Jaglan"],["Chair","Prof. P. R. Vyas"],["Session incharge","Dr. Ravindra Medhe, Dr. K. Rajakokila"]]},
+meal("13:30","14:30","Lunch","sev","Wear your conference lanyard for dining entry"),
+{s:"14:30",e:"16:00",t:"Technical Session I",v:"geo",k:"tech",ses:T1},
+meal("16:00","16:20","Tea","geo"),
+{s:"16:20",e:"17:50",t:"Technical Session II",v:"geo",k:"tech",ses:T2},
+{s:"18:00",e:"18:45",t:"IIG Governing Council Meeting",v:"r31",k:"meet"},
+meal("20:00","21:30","Dinner","sev","Wear your conference lanyard for dining entry")]},
+{n:2,date:"2026-12-16",wd:"Wed",lab:"16 Dec",items:[
+meal("08:30","09:30","Breakfast & Tea","sev"),
+{s:"09:30",e:"10:30",t:"Prof. Aijazuddin Ahmad Memorial Lecture",v:"gel",k:"key",ppl:[["Speaker","Prof. Srikumar Chattopadhyay"],["Chair","Prof. M. S. Jaglan"],["Session incharge","Dr. Hemlata Patel, Dr. Swapnil Vyas"]]},
+meal("10:30","10:45","Tea","geot"),
+{s:"10:45",e:"12:00",t:"Panel Discussion – Rethinking Economic Geography",v:"gel",k:"key",ppl:[["Panelists","Prof. Sucharita Sen, Prof. Mahabir S. Jaglan, Prof. Abdul Shaban, Prof. Poonam Sharma, Dr. Dhiraj Barman"],["Chair","Prof. Sacchidanand Sinha"],["Session incharge","Mr. Ajay Gawari, Dr. Mudassar Jamadar"]]},
+{s:"12:00",e:"13:00",t:"Special Session in Memory of Prof. Saraswati Raju",sub:"Gender, Space, and Development",v:"gel",k:"key",ppl:[["Speakers","Prof. Sacchidanand Sinha, Prof. Sucharita Sen, Prof. Rajeshwari Jaglan"],["Chair","Prof. R. B. Bhagat"],["Session incharge","Dr. Avinash Kandekar, Dr. Yogesh Badhe"],["Volunteers","Mr. P V Vighnesh Swamy, Ms. Radhika Kanojiya"]],p:[
+"Gendered Workplace Accessibility and Access to Urban Places among Descendants of Tribal Migrants in Eastern Industrial City, India|Ajay Murmu",
+"Slum Rehabilitation Adversely Impacting Women’s Workforce Participation: A Case Study of Cuttack City, Odisha|Sonali Panda, Pritirekha Daspattanayak"]},
+meal("13:00","14:00","Lunch","sev","Wear your conference lanyard for dining entry"),
+{s:"14:00",e:"15:30",t:"Technical Session III",v:"geo",k:"tech",ses:T3},
+meal("15:30","15:45","Tea","geo"),
+{s:"15:45",e:"17:30",t:"Prof. K. R. Dikshit Young Geographers’ Competition",v:"gel",k:"key",ppl:[["Jury","Prof. Srikumar Chattopadhyay, Prof. Bimal Kumar Kar, Prof. Seema Jalan"],["Session incharge","Dr. Hemlata Patel, Mr. Biswajit Bar"],["Volunteers","Mr. Priyanshu Gupta, Ms. Sharvari Karve"]],p:[
+"Assessing Various Gridded Datasets for Missing Station Data and Trend Detection in Himachal Pradesh|Adarshi Sharma",
+"Assessment of Monsoonal Dry-Spell Dynamics and Phenological Exposure Risk for Rainfed Crops in Parbhani and Hingoli Districts, Maharashtra (1980–2025)|Samta Gaikwad",
+"Historical and Future Meteorological Drought Assessment Using Multi Scale SPI and CMIP6 Projections in Vidarbha, India|Anurag Ravindra Marwade",
+"Assessing Vegetation Health under Pre-monsoon and Post-monsoon Conditions Using Remote Sensing-Based Indicators and Fuzzy AHP in Sanjay Gandhi National Park, India|Kanad Biswas",
+"Analysis of Agricultural Expansion and Soil Erosion in the Pravara River Basin Using Geospatial Techniques|Dakshata Dnyaneshwar Tarne",
+"Flood Frequency Analysis Along Bagmati River Basin in Khagaria District, Bihar Using Gumbel’s Method and Log Pearson Type III Distribution|Madhubala Priya",
+"Dendrogeomorphological Reconstruction of Snow Avalanche and Debris Flow Events in the Northwest Himalayas: Evidence from the Lahaul Region|Devi Lal"]},
+{s:"17:30",e:"18:15",t:"IIG General Body Meeting",v:"gel",k:"meet",note:"All IIG Life & Annual Members are requested to attend",ppl:[["Chair","President & Secretary General, IIG"]]},
+{s:"18:15",e:"19:30",t:"Cultural Programme",v:"nam",k:"key",ppl:[["Session incharge","Dr. K. Rajakokila"]]},
+meal("20:00","21:30","Conference Dinner","sev","Wear your conference lanyard for dining entry")]},
+{n:3,date:"2026-12-17",wd:"Thu",lab:"17 Dec",items:[
+meal("08:30","09:30","Breakfast & Tea","sev"),
+{s:"09:30",e:"11:00",t:"Plenary Session I",v:"nam",k:"key",ppl:[["Speakers","Dr. Jonathan Carbera, Prof. Manoranjan Mishra, Prof. Narayan Jana"],["Chair","Prof. Bimal Kar"],["Session incharge","Mr. Ajay Gawari, Dr. Ravindra Medhe"]],note:"Lecture titles to be confirmed"},
+meal("11:00","11:20","Tea","san"),
+{s:"11:20",e:"12:30",t:"Plenary Session II",v:"nam",k:"key",ppl:[["Speakers","Prof. Bimal Kar, Dr. Satish Ravan"],["Chair","Prof. Sulochana Shekhar"],["Session incharge","Mr. Ajay Gawari, Dr. Mudassar Jamadar"]],note:"Lecture titles to be confirmed"},
+meal("12:30","14:00","Lunch","geo","Wear your conference lanyard for dining entry"),
+{s:"14:00",e:"15:30",t:"Technical Session IV",v:"geo",k:"tech",ses:T4},
+meal("15:30","16:00","Tea","geo"),
+{s:"16:00",e:"17:30",open:1,t:"Valedictory",sub:"Concluding remarks, prize & certificate distribution",v:"nam",k:"key",ppl:[["Chief Guest","Hon’ble Prof. Dr. Suresh Gosavi (Vice Chancellor, SPPU)"],["President, IIG","Prof. R. B. Bhagat"],["Convener","Prof. Amit Dhorde"],["Secretary General, IIG","Prof. Sudhakar Pardeshi"],["Organizing Secretary","Dr. Avinash Kandekar"],["Session incharge","Dr. Avinash Kandekar, Dr. Yogesh Badhe"]]}]}];
+
+// index
+DAYS.forEach(d=>d.items.forEach((it,i)=>{it.id=`d${d.n}-${i}`;it.day=d;if(it.ses)it.ses.forEach(s=>{s.parent=it;s.day=d})}));
+const allSes=DAYS.flatMap(d=>d.items.flatMap(it=>it.ses||[]));
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=t=>{let[h,m]=t.split(":").map(Number);const ap=h>=12?"PM":"AM";h=h%12||12;return`${h}:${String(m).padStart(2,"0")} ${ap}`};
+const mins=t=>{const[h,m]=t.split(":").map(Number);return h*60+m};
+const roomName=r=>`Room ${r} · Level ${ROOMS[r]}`;
+const venueOf=it=>it.v==="geo"&&it.ses?"Dept. of Geography — Rooms "+it.ses.map(s=>s.room).join(", "):V[it.v].n;
+
+let saved=new Set();try{saved=new Set(JSON.parse(localStorage.getItem("iig26-saved")||"[]"))}catch(e){}
+const persist=()=>{try{localStorage.setItem("iig26-saved",JSON.stringify([...saved]))}catch(e){};$("#mc").textContent=saved.size};
+
+function ist(){const n=new Date();const x=new Date(n.getTime()+(330+n.getTimezoneOffset())*60000);const ds=`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;return{ds,m:x.getHours()*60+x.getMinutes(),x}}
+const status=(d,it)=>{const n=ist();if(n.ds<d.date)return"fut";if(n.ds>d.date)return"past";if(n.m>=mins(it.e))return"past";if(n.m>=mins(it.s))return"live";return"fut"};
+
+function nowCard(){const n=ist();const el=$("#now");const d=DAYS.find(x=>x.date===n.ds);
+if(n.ds<DAYS[0].date){const days=Math.round((new Date(DAYS[0].date+"T00:00:00")-new Date(n.ds+"T00:00:00"))/864e5);
+el.innerHTML=`<b>Starts in ${days} day${days>1?"s":""}</b><div class="t">Registration opens Tue 15 Dec, 8:15 AM</div><div class="v">Department of Geography · inauguration at Namdeo Sabhagruh, 10:00 AM</div>`;return}
+if(!d){el.innerHTML=`<b>Conference concluded</b><div class="t">Thank you for attending</div>`;return}
+const live=d.items.find(it=>n.m>=mins(it.s)&&n.m<mins(it.e));const next=d.items.find(it=>mins(it.s)>n.m);
+el.innerHTML=(live?`<b>Happening now</b><div class="t">${esc(live.t)}</div><div class="v">until ${fmt(live.e)} · ${esc(venueOf(live))}</div>`:"")+(next?`<b>${live?"Up next":"Next"} · ${fmt(next.s)}</b><div class="t">${esc(next.t)}</div><div class="v">${esc(venueOf(next))}</div>`:(!live?`<b>Day ${d.n} wrapped up</b><div class="t">See you tomorrow</div>`:""))}
+
+let curDay=(DAYS.find(d=>d.date===ist().ds)||DAYS[0]).n,filt="all";
+const FILT=[["all","Everything"],["key","Lectures & plenaries"],["tech","Technical sessions"],["meal","Meals & tea"],["meet","Meetings"]];
+
+function itemHTML(it,showDay){const d=it.day,st=status(d,it);
+const ppl=(it.ppl||[]).slice(0,2).map(([r,n])=>`<div class="who"><span style="color:var(--mute)">${esc(r)}:</span> ${esc(n)}</div>`).join("");
+const rooms=it.ses?`<div class="rooms">${it.ses.map(s=>`<button class="rm${saved.has(s.id)?" on":""}" data-s="${s.id}"><b>${s.id} · Room ${s.room}</b><span>${esc(s.theme.split(" / ")[0])}</span><i>${s.p.length} papers · Chair ${esc(s.chair)}</i></button>`).join("")}</div>`:"";
+const clickable=it.ppl||it.p;
+return`<article class="it ${it.k==="meal"?"meal":""} ${st}" data-i="${it.id}">
+<div class="tm">${showDay?`${d.wd} ${d.lab}<br>`:""}${fmt(it.s)}<small>${it.open?"onwards":"– "+fmt(it.e)}</small></div>
+<div><div class="ti">${clickable?`<button class="lnk" data-o="${it.id}" style="text-decoration:none;text-align:left;font-weight:600">${esc(it.t)}</button>`:esc(it.t)}</div>
+${it.sub?`<div class="ve" style="font-style:italic">${esc(it.sub)}</div>`:""}
+<div class="ve">📍 ${esc(venueOf(it))} · <button class="lnk" data-map="${it.v}">Directions</button></div>${ppl}${it.note?`<div class="note">${esc(it.note)}</div>`:""}${rooms}
+${it.k!=="meal"&&!it.ses?`<button class="star" data-st="${it.id}" aria-pressed="${saved.has(it.id)}" aria-label="Save to my plan">${saved.has(it.id)?"★":"☆"}</button>`:""}</div></article>`}
+
+function renderProg(){
+$("#days").innerHTML=DAYS.map(d=>`<button data-d="${d.n}" aria-pressed="${d.n===curDay}"><b>Day ${d.n}</b><span>${d.wd}, ${d.lab}</span></button>`).join("");
+$("#filt").innerHTML=FILT.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${k===filt}">${l}</button>`).join("");
+const d=DAYS.find(x=>x.n===curDay);const its=d.items.filter(it=>filt==="all"||it.k===filt);
+$("#tl").innerHTML=its.map(it=>itemHTML(it)).join("")||`<p class="empty">Nothing of this kind on Day ${d.n}.</p>`}
+
+function renderVen(){
+const lv=[4,3,1];
+$("#levels").innerHTML=lv.map(l=>`<div class="lv"><b>Level ${l}</b><div>${Object.keys(ROOMS).filter(r=>ROOMS[r]===l).map(r=>`<button class="door${r==31?" cr":""}" data-room="${r}">${r==31?"31 · Conference room":"Room "+r}</button>`).join("")}</div></div>`).join("");
+$("#venues").innerHTML=Object.entries(V).filter(([k])=>k!=="r31").map(([k,v])=>{const its=DAYS.flatMap(d=>d.items.filter(it=>it.v===k));
+return`<div class="vc"><h3>${esc(v.n)}</h3><p>${esc(v.d)} · <button class="lnk" data-map="${k}">Map &amp; directions</button></p><ul>${its.map(it=>`<li><em>${it.day.wd} ${fmt(it.s)}</em><span>${it.ppl||it.p?`<button class="lnk" data-o="${it.id}">${esc(it.t)}</button>`:esc(it.t)}</span></li>`).join("")}</ul></div>`}).join("")}
+
+function openRoom(r){r=+r;const list=r===31?DAYS[0].items.filter(i=>i.v==="r31"):allSes.filter(s=>s.room===r);
+sheet(`<div class="shh"><div><span class="tag">Level ${ROOMS[r]}</span><h2 id="sht">${r===31?"Room 31 · Conference room":"Room "+r}</h2></div><button class="x" data-x aria-label="Close">✕</button></div>
+<p class="meta">Department of Geography</p><div class="rooms">${list.map(s=>s.room?`<button class="rm" data-s="${s.id}"><b>${s.day.wd} ${fmt(s.parent.s)} · ${s.id}</b><span>${esc(s.theme.split(" / ")[0])}</span><i>${s.p.length} papers</i></button>`:`<div class="rm"><b>${s.day.wd} ${fmt(s.s)}</b><span>${esc(s.t)}</span></div>`).join("")}</div>`)}
+
+function papersHTML(p){return`<ol class="papers">${p.map(x=>{const[t,a]=x.split("|");return`<li>${esc(t)}<span>${esc(a)}</span></li>`}).join("")}</ol>`}
+function openSes(id){const s=allSes.find(x=>x.id===id);const on=saved.has(id);
+sheet(`<div class="shh"><div><span class="tag">Technical Session ${s.id}</span><h2 id="sht">${esc(s.theme)}</h2></div><button class="x" data-x aria-label="Close">✕</button></div>
+<p class="meta">${s.day.wd}, ${s.day.lab} · ${fmt(s.parent.s)} – ${fmt(s.parent.e)}<br>📍 <button class="lnk" data-room="${s.room}">${roomName(s.room)}</button>, Department of Geography · <button class="lnk" data-map="geo">Directions</button></p>
+<button class="sbtn" data-st="${s.id}" aria-pressed="${on}">${on?"★ In my plan":"☆ Add to my plan"}</button>
+<div class="roles">${[["Chair & lead talk",s.chair],["Co-chair",s.co],["Rapporteur",s.rap],["Session incharge",s.inc],["Volunteers",s.vol]].map(([r,n])=>`<div><small>${r}</small>${esc(n)}</div>`).join("")}</div>
+<h3 style="font-size:17px;margin-bottom:10px">${s.p.length} papers</h3>${papersHTML(s.p)}`)}
+function openItem(id){const it=DAYS.flatMap(d=>d.items).find(x=>x.id===id);const on=saved.has(id);
+sheet(`<div class="shh"><div><span class="tag">Day ${it.day.n}</span><h2 id="sht">${esc(it.t)}</h2></div><button class="x" data-x aria-label="Close">✕</button></div>
+${it.sub?`<p style="margin:6px 0 0;font-style:italic">${esc(it.sub)}</p>`:""}
+<p class="meta">${it.day.wd}, ${it.day.lab} · ${fmt(it.s)} ${it.open?"onwards":"– "+fmt(it.e)}<br>📍 ${esc(venueOf(it))} · <button class="lnk" data-map="${it.v}">Directions</button></p>
+${it.note?`<p class="note" style="margin:-4px 0 12px">${esc(it.note)}</p>`:""}
+<button class="sbtn" data-st="${it.id}" aria-pressed="${on}">${on?"★ In my plan":"☆ Add to my plan"}</button>
+<div class="roles">${(it.ppl||[]).map(([r,n])=>`<div><small>${esc(r)}</small>${esc(n)}</div>`).join("")}</div>
+${it.p?`<h3 style="font-size:17px;margin-bottom:10px">${it.p.length} presentations</h3>${papersHTML(it.p)}`:""}`)}
+
+let lastFocus=null;
+function sheet(h){lastFocus=document.activeElement;$("#sh").innerHTML=h;$("#ov").hidden=false;document.body.style.overflow="hidden";$("#sh").scrollTop=0;$("#sh .x").focus()}
+function close(){$("#ov").hidden=true;document.body.style.overflow="";lastFocus&&lastFocus.focus&&lastFocus.focus()}
+
+// search
+const IDX=[];
+allSes.forEach(s=>{s.p.forEach(x=>{const[t,a]=x.split("|");IDX.push({t,a,s})});IDX.push({role:1,t:`Session ${s.id}: ${s.theme}`,a:`Chair ${s.chair} · Co-chair ${s.co} · Rapporteur ${s.rap} · Room ${s.room}`,s})});
+DAYS.forEach(d=>d.items.forEach(it=>{if(it.k==="meal")return;IDX.push({role:1,t:it.t,a:(it.ppl||[]).map(p=>p[1]).join(" · "),it});(it.p||[]).forEach(x=>{const[t,a]=x.split("|");IDX.push({t,a,it})})}));
+const hl=(s,q)=>{const e=esc(s);if(!q)return e;const qs=esc(q).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");return e.replace(new RegExp(qs,"gi"),m=>`<mark>${m}</mark>`)};
+function renderFind(){const q=$("#q").value.trim();const ql=q.toLowerCase();
+if(q.length<2){$("#qh").textContent=`${IDX.filter(x=>!x.role).length} presentations across ${allSes.length} parallel sessions. Try “flood”, “Pune”, “Pardeshi” or “Room 42”.`;$("#res").innerHTML="";return}
+const hits=IDX.filter(x=>(x.t+" "+x.a).toLowerCase().includes(ql)).slice(0,80);
+$("#qh").textContent=`${hits.length}${hits.length===80?"+":""} match${hits.length===1?"":"es"}`;
+$("#res").innerHTML=hits.map(h=>{const src=h.s||h.it;const d=src.day;const tm=h.s?h.s.parent.s:h.it.s;const where=h.s?`Session ${h.s.id} · Room ${h.s.room}`:V[h.it.v].n;
+return`<button class="r" ${h.s?`data-s="${h.s.id}"`:`data-o="${h.it.id}"`}><span class="m">${d.wd} ${d.lab} · ${fmt(tm)} · ${esc(where)}</span><span>${hl(h.t,q)}</span><span class="a">${hl(h.a,q)}</span></button>`}).join("")||`<p class="empty">No matches for “${esc(q)}”.</p>`}
+
+function renderMine(){const list=[];DAYS.forEach(d=>d.items.forEach(it=>{if(saved.has(it.id))list.push(it);(it.ses||[]).forEach(s=>{if(saved.has(s.id))list.push({...it,_s:s})})}));
+$("#mine").innerHTML=list.length?list.map(it=>it._s?`<article class="it ${status(it.day,it)}"><div class="tm">${it.day.wd} ${it.day.lab}<br>${fmt(it.s)}<small>– ${fmt(it.e)}</small></div><div><div class="ti"><button class="lnk" data-s="${it._s.id}" style="text-decoration:none;text-align:left;font-weight:600">Session ${it._s.id}: ${esc(it._s.theme.split(" / ")[0])}</button></div><div class="ve">📍 ${roomName(it._s.room)}, Dept. of Geography</div><div class="who"><span style="color:var(--mute)">Chair:</span> ${esc(it._s.chair)}</div><button class="star" data-st="${it._s.id}" aria-pressed="true" aria-label="Remove from my plan">★</button></div></article>`:itemHTML(it,true)).join(""):`<p class="empty">Tap ☆ on any lecture, or open a technical session and add it, to build your personal plan. Saved on this device.</p>`;
+// warn clashes
+const ts=list.map(i=>i.day.n+i.s);const dup=ts.filter((t,i)=>ts.indexOf(t)!==i);
+if(dup.length)$("#mine").insertAdjacentHTML("afterbegin",`<p class="note" style="margin:0 0 4px">Heads up: you have ${dup.length} time clash${dup.length>1?"es":""} in your plan.</p>`)}
+
+// maps
+const hav=(a,b)=>{const R=6371000,r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r;const x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const dtxt=m=>m<1000?`${Math.round(m/10)*10} m`:`${(m/1000).toFixed(1)} km`;
+const walk=m=>Math.max(1,Math.round(m*1.3/75));
+const ll=c=>c[0].toFixed(6)+","+c[1].toFixed(6);
+const MODES=[["walking","🚶 Walk"],["driving","🚗 Car"],["two-wheeler","🛵 Two-wheeler"],["transit","🚌 Transit"],["bicycling","🚲 Bike"]];
+const gdir=(to,mode,from)=>`https://www.google.com/maps/dir/?api=1${from?"&origin="+ll(from):""}&destination=${ll(to)}&travelmode=${mode}`;
+const gpin=c=>`https://www.google.com/maps/search/?api=1&query=${ll(c)}`;
+let mv="v",sel="geo",from="";
+function drawMap(){const pts=PL.filter(p=>mv==="a"||p.t==="v");const svg=$("#map");
+const lat0=pts.reduce((s,p)=>s+p.c[0],0)/pts.length,k=Math.cos(lat0*Math.PI/180)*111320;
+const xy=p=>[(p.c[1]-73.8)*k,-(p.c[0]-18.5)*110574];
+const P2=pts.map(xy),xs=P2.map(a=>a[0]),ys=P2.map(a=>a[1]);
+let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+const W=600,H=460,pad=50;const s=Math.min((W-2*pad)/(x1-x0||1),(H-2*pad)/(y1-y0||1));
+const ox=(W-(x1-x0)*s)/2,oy=(H-(y1-y0)*s)/2;const sx=x=>ox+(x-x0)*s,sy=y=>oy+(y-y0)*s;
+const step=mv==="a"?500:100;let g="";
+for(let x=Math.ceil((x0-ox/s)/step)*step;sx(x)<W;x+=step)g+=`<line class="grid" x1="${sx(x)}" x2="${sx(x)}" y1="0" y2="${H}"/>`;
+for(let y=Math.ceil((y0-oy/s)/step)*step;sy(y)<H;y+=step)g+=`<line class="grid" y1="${sy(y)}" y2="${sy(y)}" x1="0" x2="${W}"/>`;
+const bar=step*s;g+=`<line x1="30" x2="${30+bar}" y1="${H-30}" y2="${H-30}" stroke="currentColor" stroke-width="5"/><text class="txt" x="30" y="${H-44}">${step} m</text>`;
+g+=`<g transform="translate(${W-50},60)"><path d="M0-30 L14 14 L0 6 L-14 14Z" fill="var(--coral)"/><text class="txt" x="0" y="42" text-anchor="middle">N</text></g>`;
+const order=pts.map((p,i)=>[p,P2[i]]).sort((a,b)=>(a[0].k===sel)-(b[0].k===sel));
+g+=order.map(([p,c])=>{const X=sx(c[0]),Y=sy(c[1]),on=p.k===sel||p.k===from,r=on?20:15;
+const lx=X>W*0.6?X-r-10:X+r+10,anc=X>W*0.6?"end":"start";
+return`<g data-pk="${p.k}"><circle class="pin ${p.t==="v"?"pv":"ps"}" cx="${X}" cy="${Y}" r="${r}"/><text class="num" x="${X}" y="${Y}">${p.m}</text>${on?`<text class="lab" x="${lx}" y="${Y+8}" text-anchor="${anc}">${esc(p.n.split(" (")[0])}</text>`:""}</g>`}).join("");
+if(from&&from!==sel){const a=pts.find(p=>p.k===from),b=pts.find(p=>p.k===sel);if(a&&b){const A=xy(a),B=xy(b);g=`<line x1="${sx(A[0])}" y1="${sy(A[1])}" x2="${sx(B[0])}" y2="${sy(B[1])}" stroke="var(--coral)" stroke-width="5" stroke-dasharray="12 10"/>`+g}}
+svg.style.color="var(--ink)";svg.innerHTML=g}
+function renderMap(){
+if(P(sel).t==="s"||(from&&P(from).t==="s"))mv="a";
+$("#mvf").innerHTML=[["v","Conference venues"],["a","Venues + guest houses"]].map(([k,l])=>`<button class="chip" data-mv="${k}" aria-pressed="${mv===k}">${l}</button>`).join("");
+const p=P(sel);
+drawMap();
+const evs=DAYS.flatMap(d=>d.items.filter(it=>(it.v==="r31"?"geo":it.v)===p.k).map(it=>`${d.wd} ${fmt(it.s)} ${it.t}`));
+const fp=from&&from!==sel?P(from):null,dm=fp?hav(fp.c,p.c):0;
+$("#pcard").innerHTML=`<h3>${esc(p.n)}</h3><p class="meta">${p.t==="v"?"Conference venue":"Guest house"} · ${ll(p.c)} · <button class="lnk" data-copy="${ll(p.c)}">Copy</button></p>
+<div class="lbl">Directions from where you are now</div>
+<div class="dir">${MODES.map(([m,l])=>`<a href="${gdir(p.c,m)}" target="_blank" rel="noopener">${l}</a>`).join("")}<a class="alt" href="${gpin(p.c)}" target="_blank" rel="noopener">Open in Google Maps</a></div>
+<div class="lbl">Or plan a route from another place</div>
+<select id="from" aria-label="Start from"><option value="">Choose a starting point…</option>${PL.filter(x=>x.k!==p.k).map(x=>`<option value="${x.k}"${x.k===from?" selected":""}>${x.m} · ${esc(x.n)}</option>`).join("")}</select>
+${fp?`<p class="est"><b>${dtxt(dm)}</b> apart · about <b>${walk(dm)} min</b> on foot (estimate)</p><div class="dir">${MODES.map(([m,l])=>`<a href="${gdir(p.c,m,fp.c)}" target="_blank" rel="noopener">${l}</a>`).join("")}</div>`:""}
+${evs.length?`<div class="lbl">Happening here</div><div class="who">${evs.slice(0,8).map(esc).join("<br>")}${evs.length>8?`<br>+ ${evs.length-8} more`:""}</div>`:""}`;
+$("#plist").innerHTML=PL.filter(x=>mv==="a"||x.t==="v").map(x=>`<button class="pl${x.t==="s"?" st":""}" data-pk="${x.k}" aria-pressed="${x.k===sel}"><i>${x.m}</i><span>${esc(x.n)}<small>${x.k==="geo"?"Registration & technical sessions":dtxt(hav(P("geo").c,x.c))+" from Dept. of Geography"}</small></span></button>`).join("")}
+function renderStay(){const g=P("geo"),n=P("nam");
+$("#stays").innerHTML=PL.filter(x=>x.t==="s").map(x=>{const a=hav(x.c,g.c),b=hav(x.c,n.c);
+return`<div class="pcard" style="margin:0"><h3>${x.m} · ${esc(x.n)}</h3><p class="meta">${ll(x.c)} · <button class="lnk" data-copy="${ll(x.c)}">Copy</button> · <button class="lnk" data-map="${x.k}">Show on map</button></p>
+<div class="dist"><div><small>To Dept. of Geography</small><b>${dtxt(a)}</b><small>≈ ${walk(a)} min walk</small></div><div><small>To Namdeo Sabhagruh</small><b>${dtxt(b)}</b><small>≈ ${walk(b)} min walk</small></div></div>
+<div class="lbl">Route to Dept. of Geography</div><div class="dir">${MODES.slice(0,3).map(([m,l])=>`<a href="${gdir(g.c,m,x.c)}" target="_blank" rel="noopener">${l}</a>`).join("")}</div>
+<div class="lbl">Getting to this guest house</div><div class="dir"><a href="${gdir(x.c,"driving")}" target="_blank" rel="noopener">🚗 From my location</a><a class="alt" href="${gpin(x.c)}" target="_blank" rel="noopener">Open in Google Maps</a></div></div>`}).join("")}
+document.addEventListener("change",e=>{if(e.target.id==="from"){from=e.target.value;renderMap()}});
+document.addEventListener("click",e=>{const g=e.target.closest("#map [data-pk]");if(g){sel=g.dataset.pk;if(from===sel)from="";renderMap()}});
+
+let view="prog";
+function show(v){view=v;document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));["prog","ven","map","stay","find","mine"].forEach(k=>$("#v-"+k).hidden=k!==v);
+if(v==="prog")renderProg();if(v==="ven")renderVen();if(v==="map")renderMap();if(v==="stay")renderStay();if(v==="find"){renderFind();$("#q").focus()}if(v==="mine")renderMine()}
+const refresh=()=>{show(view);nowCard()};
+
+document.addEventListener("click",e=>{const b=e.target.closest("button,[data-x]");if(!b)return;
+if(e.target===$("#ov"))return;
+if(b.dataset.v)show(b.dataset.v);
+else if(b.dataset.d){curDay=+b.dataset.d;renderProg()}
+else if(b.dataset.f){filt=b.dataset.f;renderProg()}
+else if(b.dataset.s)openSes(b.dataset.s);
+else if(b.dataset.o)openItem(b.dataset.o);
+else if(b.dataset.room)openRoom(b.dataset.room);
+else if(b.dataset.map){sel=P(b.dataset.map).k;from="";if(!$("#ov").hidden)close();show("map");scrollTo({top:0})}
+else if(b.dataset.mv){mv=b.dataset.mv;if(mv==="v"){if(P(sel).t==="s")sel="geo";if(from&&P(from).t==="s")from=""}renderMap()}
+else if(b.dataset.pk){sel=b.dataset.pk;if(from===sel)from="";renderMap()}
+else if(b.dataset.copy){const t=b.dataset.copy;try{navigator.clipboard.writeText(t).then(()=>{b.textContent="Copied"},()=>{b.textContent=t})}catch(err){b.textContent=t}}
+else if(b.hasAttribute("data-x"))close();
+else if(b.dataset.st){const id=b.dataset.st;saved.has(id)?saved.delete(id):saved.add(id);persist();
+ if(!$("#ov").hidden){const on=saved.has(id);b.setAttribute("aria-pressed",on);b.textContent=on?"★ In my plan":"☆ Add to my plan"}
+ refresh()}});
+$("#ov").addEventListener("click",e=>{if(e.target.id==="ov")close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#ov").hidden)close()});
+$("#q").addEventListener("input",renderFind);
+persist();refresh();setInterval(()=>{nowCard();if(view==="prog")renderProg()},60000);
+}
+</script>
+</body>
+</html>

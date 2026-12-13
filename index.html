@@ -29,6 +29,18 @@ header .wrap{position:relative}
 header h1{font-size:clamp(26px,6vw,42px)}
 .sub{margin:8px 0 0;opacity:.92;font-size:15px}
 .now{margin-top:16px;background:rgba(255,255,255,.12);border-radius:14px;padding:12px 14px;display:grid;gap:4px}
+.wx{margin-top:10px;background:rgba(255,255,255,.12);border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.wxn{display:grid;gap:2px;flex:1 1 200px}
+.wxl{font-size:13px;color:#ffd2c7;font-weight:600}
+.wxt{font-size:14px;opacity:.92}
+.wxbig{display:flex;align-items:center;gap:10px}
+.wxbig b{font:700 34px/1 Sora,sans-serif}
+.wxbig i{font-style:normal;font-size:30px;line-height:1}
+.wxd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:2 1 300px}
+.wxd div{background:rgba(255,255,255,.12);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35}
+.wxd b{display:block;font-size:13px}
+.wxd span{font:600 16px Sora,sans-serif}
+.wxd a{color:#fff}
 .credit{margin:12px 0 0;font-size:15px;font-weight:700}
 .now b{color:#ffd2c7;font-weight:600;font-size:13px}
 .now .t{font-family:Sora,sans-serif;font-size:18px}
@@ -41,6 +53,7 @@ header h1{font-size:clamp(26px,6vw,42px)}
 <h1>GeoVision for Viksit Bharat 2047</h1>
 <p class="sub">15–17 December 2026 · Dept. of Geography, Savitribai Phule Pune University</p>
 <div class="now" id="now" aria-live="polite"></div>
+<div class="wx" id="wx"><div class="wxn"><span class="wxl">Weather at SPPU campus</span><span class="wxt">Loading forecast…</span></div></div>
 <p class="credit">Map created by - <em style="font-weight:400">Rahul Gawai, Research Scholar, Department of Geography, SPPU</em></p>
 </div>
 </header>
@@ -578,6 +591,18 @@ $("#mine").innerHTML=list.length?list.map(it=>it._s?`<article class="it ${status
 const ts=list.map(i=>i.day.n+i.s);const dup=ts.filter((t,i)=>ts.indexOf(t)!==i);
 if(dup.length)$("#mine").insertAdjacentHTML("afterbegin",`<p class="note" style="margin:0 0 4px">Heads up: you have ${dup.length} time clash${dup.length>1?"es":""} in your plan.</p>`)}
 
+// weather
+const WMO=c=>c===0?["☀","Clear sky"]:c<=2?["🌤","Partly cloudy"]:c===3?["☁","Overcast"]:c<=48?["🌫","Fog / haze"]:c<=57?["🌦","Drizzle"]:c<=67?["🌧","Rain"]:c<=77?["❄","Snow"]:c<=82?["🌦","Rain showers"]:["⛈","Thunderstorm"];
+async function weather(){const el=$("#wx");const g=PL[0].c;
+const u=`https://api.open-meteo.com/v1/forecast?latitude=${g[0].toFixed(4)}&longitude=${g[1].toFixed(4)}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=16`;
+try{const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();const c=j.current,d=j.daily;const [ic,tx]=WMO(c.weather_code);
+const conf=DAYS.map(x=>x.date).filter(ds=>d.time.includes(ds)&&ds>=ist().ds);
+const show=(conf.length?conf:d.time.slice(0,3)).slice(0,3);
+el.innerHTML=`<div class="wxn"><span class="wxl">Weather now · SPPU campus</span><div class="wxbig"><i aria-hidden="true">${ic}</i><b>${Math.round(c.temperature_2m)}°C</b></div><span class="wxt">${tx} · feels ${Math.round(c.apparent_temperature)}° · humidity ${c.relative_humidity_2m}% · wind ${Math.round(c.wind_speed_10m)} km/h</span></div>
+<div class="wxd">${show.map(ds=>{const i=d.time.indexOf(ds),[di,dt]=WMO(d.weather_code[i]),cd=DAYS.find(x=>x.date===ds);const dd=new Date(ds+"T12:00:00");
+return`<div><b>${cd?"Day "+cd.n+" · ":""}${dd.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})}</b><span>${di} ${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°</span><br>${esc(dt)}${d.precipitation_probability_max[i]!=null?` · rain ${d.precipitation_probability_max[i]}%`:""}</div>`}).join("")}</div>`}
+catch(e){el.innerHTML=`<div class="wxn"><span class="wxl">Weather at SPPU campus</span><span class="wxt">Live forecast shows on the hosted app. Mid-December in Pune is usually dry and sunny, with cool mornings around 12–14°C and afternoons near 29–30°C; carry a light jacket for early sessions.</span></div>`}}
+
 // maps
 const hav=(a,b)=>{const R=6371000,r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r;const x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const dtxt=m=>m<1000?`${Math.round(m/10)*10} m`:`${(m/1000).toFixed(1)} km`;
@@ -687,7 +712,7 @@ else if(b.dataset.st){const id=b.dataset.st;saved.has(id)?saved.delete(id):saved
 $("#ov").addEventListener("click",e=>{if(e.target.id==="ov")close()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#ov").hidden)close()});
 $("#q").addEventListener("input",renderFind);
-persist();refresh();setInterval(()=>{nowCard();if(view==="prog")renderProg()},60000);
+persist();refresh();weather();setInterval(weather,30*60000);setInterval(()=>{nowCard();if(view==="prog")renderProg()},60000);
 }
 </script>
 </body>

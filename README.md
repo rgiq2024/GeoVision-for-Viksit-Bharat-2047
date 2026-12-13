@@ -4,7 +4,7 @@ Interactive programme app for the **47th IIG Annual Meet and International Confe
 
 ## Features
 
-- **Programme**: day-by-day timeline (Day 1–3) with filters for lectures, technical sessions, meals and meetings, plus a live "now / up next" card (Pune time).
+- **Programme**: day-by-day timeline (Day 1–3) with filters for lectures, technical sessions, meals and meetings, plus a live "now / up next" card (Pune time) and a live weather banner (Open-Meteo) with forecasts for the three conference days.
 - **Technical sessions**: all parallel sessions with room, chair, co-chair, rapporteur, session incharge, volunteers and every paper with its authors.
 - **Venues**: Department of Geography rooms by level, and what happens at each venue.
 - **Map**: street (OpenStreetMap) and satellite (Esri) basemaps with venue and guest-house pins, "my location", with directions in Google Maps by walking, car, two-wheeler, transit or bike, and routes between any two places.

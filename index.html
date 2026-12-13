@@ -605,7 +605,7 @@ const lx=X>W*0.6?X-r-10:X+r+10,anc=X>W*0.6?"end":"start";
 return`<g data-pk="${p.k}"><circle class="pin ${p.t==="v"?"pv":"ps"}" cx="${X}" cy="${Y}" r="${r}"/><text class="num" x="${X}" y="${Y}">${p.m}</text>${on?`<text class="lab" x="${lx}" y="${Y+8}" text-anchor="${anc}">${esc(p.n.split(" (")[0])}</text>`:""}</g>`}).join("");
 if(from&&from!==sel){const a=pts.find(p=>p.k===from),b=pts.find(p=>p.k===sel);if(a&&b){const A=xy(a),B=xy(b);g=`<line x1="${sx(A[0])}" y1="${sy(A[1])}" x2="${sx(B[0])}" y2="${sy(B[1])}" stroke="var(--coral)" stroke-width="5" stroke-dasharray="12 10"/>`+g}}
 svg.style.color="var(--ink)";svg.innerHTML=g}
-let LM=null,LK={},LY={},ly="street",tOK=false,tErr=0,Lline=null,lastMv=null,me=null;
+let LM=null,LK={},LY={},ly="sat",tOK=false,tErr=0,Lline=null,lastMv=null,me=null;
 function fb(on,msg){const svgOn=on||ly==="diagram";$("#map").style.display=svgOn?"block":"none";$("#lmap").style.display=svgOn?"none":"block";$("#loc").style.display=svgOn?"none":"block";
 const n=$("#fbn");n.hidden=!msg;if(msg)n.innerHTML=msg;if(!svgOn&&LM)setTimeout(()=>LM.invalidateSize(),50)}
 const NOTILES='Street and satellite maps can’t load inside this preview. Open the hosted app at <a href="https://rgiq2024.github.io/GeoVision-for-Viksit-Bharat-2047/" target="_blank" rel="noopener">rgiq2024.github.io/GeoVision-for-Viksit-Bharat-2047</a>, or use the Google Maps buttons below.';

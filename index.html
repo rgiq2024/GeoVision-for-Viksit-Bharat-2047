@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IIG 2026 conference app</title>
-<meta name="claude:search" content="An interactive programme app for a three-day geography conference. Browse each day's timeline, open parallel technical sessions to see chairs, rooms and every paper, find venues and rooms by building level, search papers and authors, and star sessions into a personal schedule, see venues and guest houses on a map with walking and driving directions. Ocean-blue header with coral highlights, like a mobile event guide or festival schedule app.">
+<meta name="claude:search" content="An interactive programme app for a three-day geography conference. Browse each day's timeline, open parallel technical sessions to see chairs, rooms and every paper, find venues and rooms by building level, search papers and authors, and star sessions into a personal schedule, see venues and guest houses on a street or satellite map with walking and driving directions. Ocean-blue header with coral highlights, like a mobile event guide or festival schedule app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f7f8,#0b1a20);--card:light-dark(#fff,#13262e);--ink:light-dark(#10232b,#e6eef0);--mute:light-dark(#566b73,#93a8b0);--line:light-dark(#dbe4e7,#22383f);--sea:#0f6e8c;--sea2:light-dark(#e3f1f5,#123440);--coral:#ff6b4a;--meal:light-dark(#fff3df,#2b2414);--mealk:light-dark(#8a5a00,#f0c070)}
@@ -145,6 +146,12 @@ main{padding:16px 0 60px}
 #map .pv{fill:var(--sea)}#map .ps{fill:var(--coral)}
 #map .num{fill:#fff;font:700 17px Inter,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 #map .lab{fill:var(--ink);font:600 19px Inter,sans-serif;paint-order:stroke;stroke:var(--card);stroke-width:7px;pointer-events:none}
+#lmap{height:min(62vh,460px);z-index:0;background:#dfe7ea}
+#map{display:none}
+.lpin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 14px Inter,sans-serif;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45);transition:transform .15s}
+.lpin.v{background:#0f6e8c}.lpin.s{background:#ff6b4a}.lpin.on{transform:scale(1.3)}
+.leaflet-tooltip{font:600 13px Inter,sans-serif}
+.locb{position:absolute;right:10px;bottom:24px;z-index:500;border:0;background:#fff;color:#10232b;border-radius:10px;padding:8px 12px;min-height:44px;font-weight:600;font-size:14px;box-shadow:0 1px 5px rgba(0,0,0,.35)}
 .pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
 .pcard h3{font-size:20px}
 .pcard .meta{margin:4px 0 10px}
@@ -169,7 +176,9 @@ select{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1
 </style>
 <section id="v-map" hidden>
 <div class="filters" id="mvf"></div>
-<div class="mapbox"><svg id="map" viewBox="0 0 600 460" role="img" aria-label="Map of conference venues and guest houses"></svg></div>
+<div class="filters" id="lyf"></div>
+<div class="mapbox" style="position:relative"><div id="lmap"></div><button id="loc" class="locb" aria-label="Show my location">◎ My location</button><svg id="map" viewBox="0 0 600 460" role="img" aria-label="Map of conference venues and guest houses"></svg></div>
+<p class="note" id="fbn" hidden></p>
 <div class="pcard" id="pcard"></div>
 <div class="plist" id="plist"></div>
 </section>
@@ -226,6 +235,7 @@ mark{background:#ffd9cf;color:#10232b;border-radius:3px}
 <div class="ov" id="ov" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="sht" id="sh"></div></div>
 <p class="foot">Built from the official conference programme. Plenary lecture titles are still to be confirmed by organisers.</p>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
 const V={
@@ -593,16 +603,48 @@ const lx=X>W*0.6?X-r-10:X+r+10,anc=X>W*0.6?"end":"start";
 return`<g data-pk="${p.k}"><circle class="pin ${p.t==="v"?"pv":"ps"}" cx="${X}" cy="${Y}" r="${r}"/><text class="num" x="${X}" y="${Y}">${p.m}</text>${on?`<text class="lab" x="${lx}" y="${Y+8}" text-anchor="${anc}">${esc(p.n.split(" (")[0])}</text>`:""}</g>`}).join("");
 if(from&&from!==sel){const a=pts.find(p=>p.k===from),b=pts.find(p=>p.k===sel);if(a&&b){const A=xy(a),B=xy(b);g=`<line x1="${sx(A[0])}" y1="${sy(A[1])}" x2="${sx(B[0])}" y2="${sy(B[1])}" stroke="var(--coral)" stroke-width="5" stroke-dasharray="12 10"/>`+g}}
 svg.style.color="var(--ink)";svg.innerHTML=g}
+let LM=null,LK={},LY={},ly="street",tOK=false,tErr=0,Lline=null,lastMv=null,me=null;
+function fb(on,msg){const svgOn=on||ly==="diagram";$("#map").style.display=svgOn?"block":"none";$("#lmap").style.display=svgOn?"none":"block";$("#loc").style.display=svgOn?"none":"block";
+const n=$("#fbn");n.hidden=!msg;if(msg)n.innerHTML=msg;if(!svgOn&&LM)setTimeout(()=>LM.invalidateSize(),50)}
+const NOTILES='Street and satellite maps can’t load inside this preview. Open the hosted app at <a href="https://rgiq2024.github.io/GeoVision-for-Viksit-Bharat-2047/" target="_blank" rel="noopener">rgiq2024.github.io/GeoVision-for-Viksit-Bharat-2047</a>, or use the Google Maps buttons below.';
+function initL(){if(LM)return;if(typeof L==="undefined"){fb(true,NOTILES);return}
+LM=L.map("lmap",{zoomControl:true,attributionControl:true}).setView(P("geo").c,16);
+LY.street=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"});
+const im=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,maxNativeZoom:18,attribution:"Imagery © Esri, Maxar, Earthstar Geographics"});
+const lb=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,maxNativeZoom:18});
+LY.sat=L.layerGroup([im,lb]);
+[LY.street,im].forEach(t=>{t.on("tileload",()=>{if(!tOK){tOK=true;fb(false)}});t.on("tileerror",()=>{tErr++;if(!tOK&&tErr>=3)fb(true,NOTILES)})});
+LY[ly==="sat"?"sat":"street"].addTo(LM);
+PL.forEach(p=>{LK[p.k]=L.marker(p.c,{title:p.n,keyboard:true}).on("click",()=>{sel=p.k;if(from===sel)from="";renderMap()})});
+LM.on("locationfound",e=>{if(me)me.remove();me=L.circleMarker(e.latlng,{radius:9,color:"#fff",weight:3,fillColor:"#2b7cff",fillOpacity:1}).addTo(LM).bindTooltip("You are here").openTooltip()});
+LM.on("locationerror",()=>{$("#fbn").hidden=false;$("#fbn").textContent="Couldn’t get your location here. Use the Walk or Car buttons below; Google Maps will route from where you are."});
+setTimeout(()=>{if(!tOK)fb(true,NOTILES)},6000)}
+function setLayer(k){ly=k;if(LM&&k!=="diagram"){Object.values(LY).forEach(l=>LM.removeLayer(l));LY[k].addTo(LM)}
+const broken=typeof L==="undefined"||(!tOK&&tErr>=3);fb(broken,broken&&k!=="diagram"?NOTILES:"")}
+function syncL(){if(!LM)return;
+PL.forEach(p=>{const m=LK[p.k],vis=mv==="a"||p.t==="v",on=p.k===sel||p.k===from;
+if(vis)m.addTo(LM);else m.remove();
+m.setIcon(L.divIcon({className:"",html:`<div class="lpin ${p.t}${on?" on":""}">${p.m}</div>`,iconSize:[30,30],iconAnchor:[15,15]}));
+m.unbindTooltip();if(on&&vis)m.bindTooltip(p.n.split(" (")[0],{permanent:true,direction:"top",offset:[0,-18]}).openTooltip();m.setZIndexOffset(on?1000:0)});
+if(Lline){Lline.remove();Lline=null}
+const a=from&&from!==sel?P(from):null,b=P(sel);
+if(!$("#lmap").offsetWidth)return;
+if(a){Lline=L.polyline([a.c,b.c],{color:"#ff6b4a",weight:4,dashArray:"8 8"}).addTo(LM);LM.fitBounds(Lline.getBounds(),{padding:[50,50],maxZoom:18})}
+else if(mv!==lastMv){LM.fitBounds(L.latLngBounds(PL.filter(p=>mv==="a"||p.t==="v").map(p=>p.c)),{padding:[40,40],maxZoom:18})}
+else LM.flyTo(b.c,Math.max(LM.getZoom(),17),{duration:.6});
+lastMv=mv}
 function renderMap(){
 if(P(sel).t==="s"||(from&&P(from).t==="s"))mv="a";
 $("#mvf").innerHTML=[["v","Conference venues"],["a","Venues + guest houses"]].map(([k,l])=>`<button class="chip" data-mv="${k}" aria-pressed="${mv===k}">${l}</button>`).join("");
 const p=P(sel);
 drawMap();
+$("#lyf").innerHTML=[["street","Street map"],["sat","Satellite"],["diagram","Simple diagram"]].map(([k,l])=>`<button class="chip" data-ly="${k}" aria-pressed="${ly===k}">${l}</button>`).join("");
+initL();if(LM)setTimeout(()=>{LM.invalidateSize();syncL()},30);
 const evs=DAYS.flatMap(d=>d.items.filter(it=>(it.v==="r31"?"geo":it.v)===p.k).map(it=>`${d.wd} ${fmt(it.s)} ${it.t}`));
 const fp=from&&from!==sel?P(from):null,dm=fp?hav(fp.c,p.c):0;
 $("#pcard").innerHTML=`<h3>${esc(p.n)}</h3><p class="meta">${p.t==="v"?"Conference venue":"Guest house"} · ${ll(p.c)} · <button class="lnk" data-copy="${ll(p.c)}">Copy</button></p>
 <div class="lbl">Directions from where you are now</div>
-<div class="dir">${MODES.map(([m,l])=>`<a href="${gdir(p.c,m)}" target="_blank" rel="noopener">${l}</a>`).join("")}<a class="alt" href="${gpin(p.c)}" target="_blank" rel="noopener">Open in Google Maps</a></div>
+<div class="dir">${MODES.map(([m,l])=>`<a href="${gdir(p.c,m)}" target="_blank" rel="noopener">${l}</a>`).join("")}<a class="alt" href="${gpin(p.c)}" target="_blank" rel="noopener">Open in Google Maps</a><a class="alt" href="https://www.google.com/maps/@?api=1&map_action=map&center=${ll(p.c)}&zoom=18&basemap=satellite" target="_blank" rel="noopener">Satellite in Google Maps</a></div>
 <div class="lbl">Or plan a route from another place</div>
 <select id="from" aria-label="Start from"><option value="">Choose a starting point…</option>${PL.filter(x=>x.k!==p.k).map(x=>`<option value="${x.k}"${x.k===from?" selected":""}>${x.m} · ${esc(x.n)}</option>`).join("")}</select>
 ${fp?`<p class="est"><b>${dtxt(dm)}</b> apart · about <b>${walk(dm)} min</b> on foot (estimate)</p><div class="dir">${MODES.map(([m,l])=>`<a href="${gdir(p.c,m,fp.c)}" target="_blank" rel="noopener">${l}</a>`).join("")}</div>`:""}
@@ -633,6 +675,8 @@ else if(b.dataset.room)openRoom(b.dataset.room);
 else if(b.dataset.map){sel=P(b.dataset.map).k;from="";if(!$("#ov").hidden)close();show("map");scrollTo({top:0})}
 else if(b.dataset.mv){mv=b.dataset.mv;if(mv==="v"){if(P(sel).t==="s")sel="geo";if(from&&P(from).t==="s")from=""}renderMap()}
 else if(b.dataset.pk){sel=b.dataset.pk;if(from===sel)from="";renderMap()}
+else if(b.dataset.ly){setLayer(b.dataset.ly);renderMap()}
+else if(b.id==="loc"){if(LM){try{LM.locate({setView:true,maxZoom:17})}catch(err){}}}
 else if(b.dataset.copy){const t=b.dataset.copy;try{navigator.clipboard.writeText(t).then(()=>{b.textContent="Copied"},()=>{b.textContent=t})}catch(err){b.textContent=t}}
 else if(b.hasAttribute("data-x"))close();
 else if(b.dataset.st){const id=b.dataset.st;saved.has(id)?saved.delete(id):saved.add(id);persist();

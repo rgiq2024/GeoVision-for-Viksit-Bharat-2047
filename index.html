@@ -927,23 +927,33 @@ const sat=new Image();sat.src="assets/satellite.webp?v=4";
 const glow=document.createElement("canvas");glow.width=glow.height=64;{const g=glow.getContext("2d"),rg=g.createRadialGradient(32,32,0,32,32,32);rg.addColorStop(0,"rgba(255,250,200,1)");rg.addColorStop(.25,"rgba(255,230,90,.65)");rg.addColorStop(1,"rgba(255,220,60,0)");g.fillStyle=rg;g.fillRect(0,0,64,64)}
 const cities=[[77.2,28.6,1.3],[72.88,19.08,1.2],[88.36,22.57,1.1],[80.27,13.08,1],[77.59,12.97,1],[78.49,17.39,1],[72.57,23.02,.8],[80.95,26.85,.8],[75.79,26.91,.7],[85.14,25.6,.7],[79.09,21.15,.6],[76.27,9.93,.6],[91.74,26.14,.5],[74.8,34.08,.5],[76.78,30.73,.6],[85.82,20.3,.6],[77.58,34.15,.35]];
 const PUNE=[73.83,18.55];
-// day/night basemap by Pune time: satellite by day, city lights by night
-const TEX={};let mode="";
-const puneMin=()=>{const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());return +p.find(x=>x.type==="hour").value*60+ +p.find(x=>x.type==="minute").value};
+// live day/night globe: satellite on the sunlit side, city lights on the night side
+const TEX={};
 const loadTex=m=>{if(TEX[m])return;TEX[m]="loading";const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(im,0,0);try{TEX[m]={w:c.width,h:c.height,d:g.getImageData(0,0,c.width,c.height).data}}catch(e){TEX[m]=null}};im.onerror=()=>{TEX[m]=null};im.src=`assets/earth-${m}.webp?v=1`};
-const setMode=()=>{const m=puneMin();const nm=m>=405&&m<1095?"day":"night";if(nm!==mode){mode=nm;loadTex(mode);const hn=document.getElementById("lhint");if(hn)hn.textContent=(mode==="day"?"Daytime in Pune · satellite view":"Night in Pune · city lights view")+" · drag the globe to spin it";cv.setAttribute("aria-label",(mode==="day"?"Satellite view":"Night lights view")+" of a rotating globe with India highlighted; drag to spin")}};
-setMode();setInterval(setMode,60000);
-const off=document.createElement("canvas"),ox2=off.getContext("2d");let offImg=null;
-function texGlobe(lam,phi){const T=TEX[mode];if(!T||T==="loading")return false;
-const N=Math.max(64,Math.min(480,Math.round(2*R*DPR)));if(off.width!==N){off.width=off.height=N;offImg=ox2.createImageData(N,N)}
-const o=offImg.data,d=T.d,TW=T.w,TH=T.h,r=Math.PI/180,cp=Math.cos(phi*r),sp=Math.sin(phi*r),dl=lam*r,day=mode==="day";
-for(let j=0;j<N;j++){const y=(j+.5)/N*2-1;for(let i=0;i<N;i++){const x=(i+.5)/N*2-1,r2=x*x+y*y,k=(j*N+i)*4;
+loadTex("day");loadTex("night");
+let SUN=[0,0];
+const sunPos=()=>{const n=new Date(),y0=Date.UTC(n.getUTCFullYear(),0,0),doy=(n-y0)/864e5,hr=n.getUTCHours()+n.getUTCMinutes()/60;
+const dec=-23.44*Math.cos(2*Math.PI/365*(doy+10)),b=2*Math.PI*(doy-81)/364,eot=9.87*Math.sin(2*b)-7.53*Math.cos(b)-1.5*Math.sin(b);
+SUN=[-15*(hr-12+eot/60),dec];const hn=document.getElementById("lhint");if(hn){const pn=d3.geoDistance(PUNE,SUN)<Math.PI/2;hn.textContent=`Live day & night · it’s ${pn?"daytime":"night"} in Pune · drag to spin, double-tap to zoom`}};
+sunPos();setInterval(sunPos,60000);
+const off=document.createElement("canvas"),ox2=off.getContext("2d");let offImg=null,lastKey="";
+function texGlobe(lam,phi,Rz,c){const D=TEX.day,Nn=TEX.night;if(!D||D==="loading"||!Nn||Nn==="loading")return false;
+const key=[lam.toFixed(3),phi.toFixed(3),Rz.toFixed(2),W,H,SUN[0].toFixed(2)].join();if(key===lastKey)return true;lastKey=key;
+const sc=Math.min(DPR,440/Math.max(W,H)),OW=Math.max(1,Math.round(W*sc)),OH=Math.max(1,Math.round(H*sc));
+if(off.width!==OW||off.height!==OH){off.width=OW;off.height=OH;offImg=ox2.createImageData(OW,OH)}
+const o=offImg.data,r=Math.PI/180,cp=Math.cos(phi*r),sp=Math.sin(phi*r),dl=lam*r,TW=D.w,TH=D.h,NW=Nn.w,NH=Nn.h,dd=D.d,nd=Nn.d;
+const sl=SUN[0]*r,sb=SUN[1]*r,sx=Math.cos(sb)*Math.cos(sl),sy=Math.cos(sb)*Math.sin(sl),sz=Math.sin(sb),PI2=2*Math.PI;
+for(let j=0;j<OH;j++){const y=((j+.5)/sc-c[1])/Rz;for(let i=0;i<OW;i++){const x=((i+.5)/sc-c[0])/Rz,r2=x*x+y*y,k=(j*OW+i)*4;
 if(r2>1){o[k+3]=0;continue}
-const z=Math.sqrt(1-r2),X=z,Y=x,Z=-y;const xx=X*cp+Z*sp,zz=-X*sp+Z*cp;
-let lon=Math.atan2(Y,xx)-dl;lon=((lon+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);const lat=Math.asin(Math.max(-1,Math.min(1,zz)));
-const u=Math.min(TW-1,(lon/(2*Math.PI)*TW)|0),v=Math.min(TH-1,((Math.PI/2-lat)/Math.PI*TH)|0),s=(v*TW+u)*4;
-const sh=day?0.5+0.5*z:0.8+0.35*z;const a=r2>0.985?(1-r2)/0.015:1;
-o[k]=d[s]*sh;o[k+1]=d[s+1]*sh;o[k+2]=d[s+2]*sh;o[k+3]=255*a}}
+const z=Math.sqrt(1-r2),X=z,Y=x,Z=-y,xx=X*cp+Z*sp,zz=-X*sp+Z*cp;
+let lon=Math.atan2(Y,xx)-dl;const lat=Math.asin(zz>1?1:zz<-1?-1:zz);
+const cl=Math.cos(lat),dot=cl*Math.cos(lon)*sx+cl*Math.sin(lon)*sy+zz*sz;
+lon=((lon+Math.PI)%PI2+PI2)%PI2;const fu=lon/PI2,fv=(Math.PI/2-lat)/Math.PI;
+let t=(dot+0.08)/0.16;t=t<0?0:t>1?1:t*t*(3-2*t);
+const du=Math.min(TW-1,fu*TW|0),dv=Math.min(TH-1,fv*TH|0),s1=(dv*TW+du)*4,nu=Math.min(NW-1,fu*NW|0),nv=Math.min(NH-1,fv*NH|0),s2=(nv*NW+nu)*4;
+const lit=t*(0.62+0.38*Math.min(1,Math.max(0,dot*1.6)))*(0.75+0.25*z),nk=(1-t)*1.7;
+const a=r2>0.992?(1-r2)/0.008:1;
+o[k]=dd[s1]*lit+nd[s2]*nk;o[k+1]=dd[s1+1]*lit+nd[s2+1]*nk;o[k+2]=dd[s1+2]*lit+nd[s2+2]*nk;o[k+3]=255*a}}
 ox2.putImageData(offImg,0,0);return true}
 const proj=d3.geoOrthographic().clipAngle(90).precision(0.4);
 const path=d3.geoPath(proj,cx),grat=d3.geoGraticule10();
@@ -953,37 +963,48 @@ cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,l:lam,p:phi}
 cv.addEventListener("pointermove",e=>{if(!drag)return;const nl=drag.l+(e.clientX-drag.x)*0.35;vel=nl-lam;lam=nl;phi=Math.max(-50,Math.min(30,drag.p-(e.clientY-drag.y)*0.25))});
 const up=()=>{drag=null;cv.style.cursor="grab"};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
 fetch("assets/globe-data.json").then(r=>r.json()).then(d=>{data=d;data.lf={type:"Feature",geometry:d.india};requestAnimationFrame(frame)}).catch(()=>{});
+const GEO=[73.8272,18.5481],ZMAX=3.6,SPIN=7,ZIN=2.6;let Z=1,zFrom=1,zTo=1,zT0=0,phase=reduce?"hold":"spin",free=false;
+const zoomTo=(k,t)=>{zFrom=Z;zTo=k;zT0=t};
+cv.addEventListener("pointerdown",()=>{if(phase!=="free"){phase="free";zoomTo(1,performance.now())}});
+cv.addEventListener("dblclick",()=>{phase="fly";flyT0=performance.now();fromL=lam;fromP=phi});
+let flyT0=0,fromL=0,fromP=0;
+if(reduce){lam=-GEO[0];phi=-GEO[1];Z=zTo=ZMAX}
 function frame(t){
 if(!run)return;
 const el=(t-t0)/1000;
-if(!drag){if(el<3.2&&!reduce){const k=Math.min(1,el/3.2),e=1-(1-k)**3;lam=40+(target-40)*e}else{lam-= (reduce?0:4.5)/60;lam+=vel;vel*=0.93}}
-const c=[W/2,H/2];proj.scale(R).translate(c).rotate([lam,phi]);
+if(phase==="spin"){const k=Math.min(1,el/SPIN),e=k<.5?4*k*k*k:1-(-2*k+2)**3/2;lam=40+(-GEO[0]-360-40)*e;phi=-18+(-GEO[1]+18)*e;if(k>=1){lam=-GEO[0];phase="zoom";zoomTo(ZMAX,t)}}
+else if(phase==="fly"){const k=Math.min(1,(t-flyT0)/1400),e=1-(1-k)**3;let dL=((-GEO[0]-fromL)%360+540)%360-180;lam=fromL+dL*e;phi=fromP+(-GEO[1]-fromP)*e;if(k>=1){phase="zoom";zoomTo(ZMAX,t)}}
+else if(phase==="zoom"){if(t-zT0>=ZIN*1000)phase="hold"}
+else if(phase==="free"&&!drag){lam-=(reduce?0:4.5)/60;lam+=vel;vel*=0.93}
+{const k=Math.min(1,(t-zT0)/(ZIN*1000)),e=k<.5?2*k*k:1-(-2*k+2)**2/2;Z=zFrom+(zTo-zFrom)*e}
+const Rz=R*Z,c=[W/2,H/2];proj.scale(Rz).translate(c).rotate([lam,phi]);
 cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
-// satellite orbit
+// satellite orbit (fades out while zoomed in)
+const sa=Math.max(0,1-(Z-1)/0.8);
 const oa=t/1000*0.45,ox=Math.cos(oa)*R*1.32,oz=Math.sin(oa),oy=Math.sin(oa)*R*0.38-R*0.18,sx=c[0]+ox*Math.cos(-.35)-oy*Math.sin(-.35),sy=c[1]+ox*Math.sin(-.35)+oy*Math.cos(-.35);
-const drawSat=()=>{if(!sat.complete)return;const s=R*(0.42+0.1*oz);cx.save();cx.globalAlpha=oz<0?0.55:1;cx.translate(sx,sy);cx.rotate(Math.cos(oa)*0.25);cx.drawImage(sat,-s/2,-s/2,s,s*sat.height/sat.width);cx.restore()};
+const drawSat=()=>{if(!sat.complete||sa<=0)return;const s=R*(0.42+0.1*oz);cx.save();cx.globalAlpha=(oz<0?0.55:1)*sa;cx.translate(sx,sy);cx.rotate(Math.cos(oa)*0.25);cx.drawImage(sat,-s/2,-s/2,s,s*sat.height/sat.width);cx.restore()};
 if(oz<0)drawSat();
 // atmosphere
-let g=cx.createRadialGradient(c[0],c[1],R*.96,c[0],c[1],R*1.22);g.addColorStop(0,"rgba(90,200,255,.55)");g.addColorStop(.25,"rgba(60,160,255,.2)");g.addColorStop(1,"rgba(30,120,255,0)");cx.fillStyle=g;cx.beginPath();cx.arc(c[0],c[1],R*1.22,0,7);cx.fill();
-// ocean
-g=cx.createRadialGradient(c[0]-R*.4,c[1]-R*.45,R*.05,c[0],c[1],R);g.addColorStop(0,"#145a8a");g.addColorStop(.55,"#0a2f57");g.addColorStop(1,"#041631");cx.fillStyle=g;cx.beginPath();path({type:"Sphere"});cx.fill();
-const tex=texGlobe(lam,phi);
-if(tex){cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality="high";cx.drawImage(off,c[0]-R,c[1]-R,2*R,2*R);cx.beginPath();path(grat);cx.strokeStyle=mode==="day"?"rgba(255,255,255,.07)":"rgba(120,200,255,.08)";cx.lineWidth=.6;cx.stroke();cx.beginPath();path(data.lf)}
-else{cx.beginPath();path(grat);cx.strokeStyle="rgba(120,200,255,.10)";cx.lineWidth=.7;cx.stroke();
-cx.beginPath();path(data.land);cx.fillStyle="#123a36";cx.fill();cx.strokeStyle="rgba(120,230,220,.25)";cx.lineWidth=.6;cx.stroke();
-cx.beginPath();path(data.lf);cx.fillStyle="#174d22";cx.fill();}
-cx.save();cx.shadowColor="rgba(200,255,80,.9)";cx.shadowBlur=10;cx.strokeStyle="#d6ff4a";cx.lineWidth=1.6;cx.stroke();cx.restore();
-// lights
-const ctr=[-lam,-phi];cx.globalCompositeOperation="lighter";cx.fillStyle="rgba(255,222,80,.5)";
-if(!tex)for(const p of data.lights){if(d3.geoDistance(p,ctr)>1.5)continue;const q=proj(p);cx.fillRect(q[0]-.65,q[1]-.65,1.3,1.3)}
-if(!tex||mode==="night")for(const [lo,la,s] of cities){if(d3.geoDistance([lo,la],ctr)>1.45)continue;const q=proj([lo,la]),r=R*0.045*s;cx.drawImage(glow,q[0]-r,q[1]-r,r*2,r*2)}
-cx.globalCompositeOperation="source-over";
-// Pune pulse
-if(d3.geoDistance(PUNE,ctr)<1.4){const q=proj(PUNE),k=(t/1600)%1;cx.strokeStyle=`rgba(120,240,255,${1-k})`;cx.lineWidth=2;cx.beginPath();cx.arc(q[0],q[1],4+k*R*.12,0,7);cx.stroke();cx.fillStyle="#bff8ff";cx.beginPath();cx.arc(q[0],q[1],3.2,0,7);cx.fill();
-cx.font="600 12px Inter,sans-serif";cx.fillStyle="#e8fbff";cx.shadowColor="rgba(0,0,0,.8)";cx.shadowBlur=4;cx.fillText("SPPU, Pune",q[0]-74,q[1]+4);cx.shadowBlur=0}
-// night side + rim light
-g=cx.createLinearGradient(c[0]-R,c[1]-R,c[0]+R,c[1]+R);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(.6,`rgba(0,5,15,${tex&&mode==="day"?.08:.15})`);g.addColorStop(1,`rgba(0,5,15,${tex&&mode==="day"?.35:.6})`);cx.fillStyle=g;cx.beginPath();path({type:"Sphere"});cx.fill();
-g=cx.createRadialGradient(c[0],c[1],R*.86,c[0],c[1],R);g.addColorStop(0,"rgba(120,210,255,0)");g.addColorStop(1,"rgba(140,220,255,.45)");cx.fillStyle=g;cx.beginPath();path({type:"Sphere"});cx.fill();
+let g=cx.createRadialGradient(c[0],c[1],Rz*.96,c[0],c[1],Rz*1.18);g.addColorStop(0,"rgba(90,200,255,.5)");g.addColorStop(.3,"rgba(60,160,255,.16)");g.addColorStop(1,"rgba(30,120,255,0)");cx.fillStyle=g;cx.beginPath();cx.arc(c[0],c[1],Rz*1.18,0,7);cx.fill();
+const tex=texGlobe(lam,phi,Rz,c);
+if(tex){cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality="high";cx.drawImage(off,0,0,W,H)}
+else{g=cx.createRadialGradient(c[0]-Rz*.4,c[1]-Rz*.45,Rz*.05,c[0],c[1],Rz);g.addColorStop(0,"#145a8a");g.addColorStop(.55,"#0a2f57");g.addColorStop(1,"#041631");cx.fillStyle=g;cx.beginPath();path({type:"Sphere"});cx.fill();
+cx.beginPath();path(grat);cx.strokeStyle="rgba(120,200,255,.10)";cx.lineWidth=.7;cx.stroke();
+if(data){cx.beginPath();path(data.land);cx.fillStyle="#123a36";cx.fill()}}
+// India outline
+if(data){cx.beginPath();path(data.lf);cx.save();cx.shadowColor="rgba(200,255,80,.9)";cx.shadowBlur=10;cx.strokeStyle="#d6ff4a";cx.lineWidth=1.4+0.3*Z;cx.stroke();cx.restore()}
+const ctr=[-lam,-phi];
+if(!tex&&data){cx.globalCompositeOperation="lighter";cx.fillStyle="rgba(255,222,80,.5)";for(const p of data.lights){if(d3.geoDistance(p,ctr)>1.5)continue;const q=proj(p);cx.fillRect(q[0]-.65,q[1]-.65,1.3,1.3)}cx.globalCompositeOperation="source-over"}
+// Department of Geography pulse
+if(d3.geoDistance(GEO,ctr)<1.4){const q=proj(GEO),zz=Math.min(1,(Z-1)/(ZMAX-1));
+for(let n=0;n<3;n++){const k=((t/1800)+n/3)%1;cx.strokeStyle=`rgba(120,240,255,${(1-k)*(0.5+0.5*zz)})`;cx.lineWidth=2;cx.beginPath();cx.arc(q[0],q[1],5+k*R*(.12+.1*zz),0,7);cx.stroke()}
+cx.fillStyle="#bff8ff";cx.shadowColor="rgba(120,240,255,.9)";cx.shadowBlur=12;cx.beginPath();cx.arc(q[0],q[1],3.5+2*zz,0,7);cx.fill();cx.shadowBlur=0;
+cx.shadowColor="rgba(0,0,0,.85)";cx.shadowBlur=5;cx.fillStyle="#e8fbff";
+if(zz>0.6){cx.globalAlpha=Math.min(1,(zz-0.6)/0.3);cx.textAlign="center";cx.font="700 15px Sora,Inter,sans-serif";cx.fillText("Department of Geography",q[0],q[1]-26);cx.font="600 12px Inter,sans-serif";cx.fillText("Savitribai Phule Pune University",q[0],q[1]+30);cx.globalAlpha=1;cx.textAlign="start"}
+else{cx.font="600 12px Inter,sans-serif";cx.fillText("SPPU, Pune",q[0]-74,q[1]+4)}
+cx.shadowBlur=0}
+// rim light
+g=cx.createRadialGradient(c[0],c[1],Rz*.88,c[0],c[1],Rz);g.addColorStop(0,"rgba(120,210,255,0)");g.addColorStop(1,"rgba(140,220,255,.35)");cx.fillStyle=g;cx.beginPath();path({type:"Sphere"});cx.fill();
 if(oz>=0)drawSat();
 requestAnimationFrame(frame)}
 const close=()=>{try{sessionStorage.setItem("iig26-landed","1")}catch(e){}L.classList.add("out");document.documentElement.style.overflow="";setTimeout(()=>{run=false;L.hidden=true},800)};

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IIG 2026 conference app</title>
-<meta name="claude:search" content="An interactive programme app for a three-day geography conference. Browse each day's timeline, open parallel technical sessions to see chairs, rooms and every paper, find venues and rooms by building level, search papers and authors, and star sessions into a personal schedule, see venues and guest houses on a street or satellite map with walking and driving directions. Ocean-blue gradient header with coral highlights, light and dark modes, like a mobile event guide or festival schedule app.">
+<meta name="claude:search" content="An interactive programme app for a three-day geography conference. Browse each day's timeline, open parallel technical sessions to see chairs, rooms and every paper, find venues and rooms by building level, search papers and authors, and star sessions into a personal schedule, see venues and guest houses on a street or satellite map with walking and driving directions. Night-sky header with a glowing globe of India, satellite and wireframe terrain, lime and cyan highlights, light and dark modes, like a mobile event guide or festival schedule app.">
 <script>try{const t=localStorage.getItem("iig26-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -48,11 +48,16 @@ header h1{font-size:clamp(26px,6vw,42px)}
 .now .v{font-size:14px;opacity:.9}
 </style>
 <header>
-<svg class="topo" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.2"><path d="M-20 160 C60 120 120 190 200 150 S330 90 420 130"/><path d="M-20 140 C60 100 120 170 200 130 S330 70 420 110"/><path d="M-20 120 C60 80 120 150 200 110 S330 50 420 90"/><path d="M-20 100 C60 60 120 130 200 90 S330 30 420 70"/><ellipse cx="320" cy="40" rx="50" ry="22"/><ellipse cx="320" cy="40" rx="32" ry="13"/><ellipse cx="320" cy="40" rx="14" ry="5"/></g></svg>
+<div class="sky" aria-hidden="true"><div class="stars"></div><div class="globe"></div><div class="mesh"></div>
+<svg class="sat" viewBox="0 0 200 120"><defs><linearGradient id="pn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fb8ff"/><stop offset="1" stop-color="#1d4fa8"/></linearGradient><linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe7ff" stop-opacity=".55"/><stop offset="1" stop-color="#7fe7ff" stop-opacity="0"/></linearGradient></defs>
+<path d="M104 70 L84 120 L128 120 Z" fill="url(#bm)"/>
+<g transform="rotate(28 100 55)"><g stroke="#cfe9ff" stroke-width=".8"><rect x="14" y="44" width="58" height="22" rx="1.5" fill="url(#pn)"/><rect x="128" y="44" width="58" height="22" rx="1.5" fill="url(#pn)"/><path d="M28.5 44v22M43 44v22M57.5 44v22M14 55h58M142.5 44v22M157 44v22M171.5 44v22M128 55h58" fill="none" stroke-opacity=".6"/></g>
+<path d="M72 55h14M114 55h14" stroke="#9fb4c8" stroke-width="2"/>
+<rect x="86" y="38" width="28" height="36" rx="5" fill="#dfe7ef" stroke="#8fa3b5"/><rect x="90" y="44" width="20" height="5" rx="1" fill="#f2c14e"/><circle cx="100" cy="62" r="5" fill="#2a3f55" stroke="#9fd8ff"/><circle cx="100" cy="62" r="2" fill="#7fe7ff"/></g></svg></div>
 <div class="wrap">
 <div class="top"><div class="kick">47th IIG Annual Meet &amp; International Conference</div>
 <div class="thm" role="group" aria-label="Appearance"><button data-th="light" aria-pressed="false">☀ Light</button><button data-th="dark" aria-pressed="false">☾ Dark</button><button data-th="auto" aria-pressed="false">Auto</button></div></div>
-<h1>GeoVision for Viksit Bharat 2047</h1>
+<h1>GeoVision for Viksit Bharat <span class="yr">2047</span></h1>
 <p class="sub">15–17 December 2026 · Dept. of Geography, Savitribai Phule Pune University</p>
 <div class="now" id="now" aria-live="polite"></div>
 <div class="wx" id="wx"><div class="wxn"><span class="wxl">Weather at SPPU campus</span><span class="wxt">Loading forecast…</span></div></div>
@@ -296,6 +301,44 @@ nav.tabs button[aria-selected=true] .count{background:#fff;color:var(--sea)}
 .ov{backdrop-filter:blur(3px)}
 .dir a{border-radius:12px;box-shadow:0 2px 8px rgba(15,110,140,.25)}
 .it.meal{box-shadow:none}
+</style>
+<style>
+/* space theme: night-sky header with globe, satellite and terrain mesh */
+header{background:radial-gradient(120% 90% at 90% 0%,#0c2c4e 0%,#071a33 42%,#030b18 100%);isolation:isolate;padding:22px 0 30px}
+header .sky{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+header .stars{position:absolute;inset:0;background:url(assets/stars.svg) 0 0/600px 600px;opacity:.8}
+header .globe{position:absolute;top:-2%;right:-36%;width:min(118vw,780px);aspect-ratio:1;background:url(assets/globe.webp) center/contain no-repeat;filter:drop-shadow(0 0 40px rgba(60,170,255,.25))}
+header .mesh{position:absolute;left:0;right:0;bottom:0;height:52%;background:url(assets/mesh.jpg) center bottom/cover no-repeat;mix-blend-mode:screen;opacity:.75;-webkit-mask-image:linear-gradient(transparent,#000 45%);mask-image:linear-gradient(transparent,#000 45%)}
+header .sat{position:absolute;top:40px;right:3%;width:clamp(96px,24vw,190px);filter:drop-shadow(0 0 10px rgba(127,231,255,.35));animation:drift 8s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(-10px,6px) rotate(-3deg)}}
+@media (min-width:760px){header .globe{right:-16%;top:-30%;width:680px}header .sat{top:66px;right:1.5%;width:130px}}
+header .wrap{position:relative;z-index:1}
+header h1{text-shadow:0 2px 18px rgba(0,0,0,.45)}
+header h1 .yr{color:#b8f23a;text-shadow:0 0 22px rgba(184,242,58,.35)}
+.kick,.sub{text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.now,.wx{background:rgba(8,28,52,.58);border:1px solid rgba(127,210,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.now>b{justify-self:start;background:#b8f23a;color:#102400;border-radius:99px;padding:3px 11px;font-weight:700;font-size:13px}
+.wxl{color:#d4ecff}
+.wxd div{background:rgba(12,44,78,.6);border:1px solid rgba(127,210,255,.16)}
+.thm{background:rgba(3,11,24,.5);border:1px solid rgba(127,210,255,.2)}
+.thm button[aria-pressed=true]{color:#071a33}
+/* dark mode: the whole page sits on the night sky */
+:root[data-theme=dark]{--bg:#030b18;--card:#0b1f38;--line:#1c3a5c;--sea2:#10304f;--sea:#1e93b8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#030b18;--card:#0b1f38;--line:#1c3a5c;--sea2:#10304f;--sea:#1e93b8}}
+:root[data-theme=dark] body::before,:root[data-theme=dark] body::after{display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body::before,:root:not([data-theme=light]) body::after{display:block}}
+body::before{content:"";display:none;position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(assets/stars.svg) 0 0/600px 600px,radial-gradient(90% 60% at 100% 100%,#0a2a4a 0%,transparent 70%),#030b18;opacity:.9}
+body::after{content:"";display:none;position:fixed;left:0;right:0;bottom:0;height:45vh;z-index:-1;pointer-events:none;background:url(assets/mesh.jpg) center bottom/cover no-repeat;mix-blend-mode:screen;opacity:.35;-webkit-mask-image:linear-gradient(transparent,#000 50%);mask-image:linear-gradient(transparent,#000 50%)}
+:root[data-theme=dark] :is(.it,.vc,.bld,.pcard,.r,.dg,.mapbox,.chip,.days button){background:rgba(11,31,56,.78);border-color:rgba(127,210,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.it,.vc,.bld,.pcard,.r,.dg,.mapbox,.chip,.days button){background:rgba(11,31,56,.78);border-color:rgba(127,210,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}}
+:root[data-theme=dark] .it.meal{background:rgba(60,48,16,.7)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .it.meal{background:rgba(60,48,16,.7)}}
+:root[data-theme=dark] :is(.days button[aria-pressed=true],nav.tabs button[aria-selected=true]){background:linear-gradient(135deg,#7ff0f5,#34c3e0);color:#04202c!important;border-color:transparent;box-shadow:0 6px 22px rgba(80,220,240,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.days button[aria-pressed=true],nav.tabs button[aria-selected=true]){background:linear-gradient(135deg,#7ff0f5,#34c3e0);color:#04202c!important;border-color:transparent;box-shadow:0 6px 22px rgba(80,220,240,.35)}}
+:root[data-theme=dark] .chip[aria-pressed=true]{background:#eaf6ff;color:#04202c}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .chip[aria-pressed=true]{background:#eaf6ff;color:#04202c}}
+@media (prefers-reduced-motion:reduce){header .sat{animation:none}}
+.days button[aria-pressed=true] span{color:inherit;opacity:.85}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>

@@ -353,7 +353,7 @@ header .sky{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hi
 @media (max-width:759px){.top .kick{max-width:62%}}
 header .stars{position:absolute;inset:0;background:url(assets/stars.svg) 0 0/600px 600px;opacity:.8}
 header .earth{position:absolute;top:60px;left:30vw;width:115vw;aspect-ratio:1400/962;background:url(assets/earth.webp?v=4) center/contain no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%),linear-gradient(#000 70%,transparent 96%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 22%),linear-gradient(#000 70%,transparent 96%);mask-composite:intersect}
-header .mesh{position:absolute;right:-30%;bottom:-4%;width:150%;height:62%;background:url(assets/mesh.jpg?v=3) right bottom/cover no-repeat;mix-blend-mode:screen;opacity:.95;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+header .mesh{position:absolute;right:-30%;bottom:-4%;width:150%;height:62%;background:url(assets/mesh.webp?v=5) right bottom/cover no-repeat;opacity:.95;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 header::after{content:"";position:absolute;right:0;bottom:0;width:45%;height:30%;z-index:-1;background:radial-gradient(circle,rgba(110,170,255,.55) 1.2px,transparent 1.6px) 0 0/14px 14px;-webkit-mask-image:linear-gradient(225deg,transparent 30%,#000);mask-image:linear-gradient(115deg,transparent 35%,#000 90%);opacity:.6;pointer-events:none}
 header .sat{position:absolute;top:14px;left:50vw;width:31vw;height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));animation:drift 8s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate(-10px,6px) rotate(-3deg)}}
@@ -367,7 +367,7 @@ header h1 .yr{color:#b8f23a;text-shadow:0 0 22px rgba(184,242,58,.35)}
 .now>b{justify-self:start;background:#b8f23a;color:#102400;border-radius:99px;padding:3px 11px;font-weight:700;font-size:13px}
 .wxl{color:#d4ecff}
 .wxd div{background:rgba(12,44,78,.6);border:1px solid rgba(127,210,255,.16)}
-.wx{background:linear-gradient(100deg,rgba(8,28,52,.9) 30%,rgba(8,28,52,.45)),url(assets/mesh.jpg?v=3) right -30px top -70px/120% auto no-repeat;background-color:#071a30;background-blend-mode:normal,screen}
+.wx{background:linear-gradient(100deg,rgba(8,28,52,.9) 30%,rgba(8,28,52,.45)),url(assets/mesh.webp?v=5) right -30px top -70px/120% auto no-repeat;background-color:#071a30;}
 .thm{background:rgba(3,11,24,.5);border:1px solid rgba(127,210,255,.2)}
 .thm button[aria-pressed=true]{color:#071a33}
 /* dark mode: the whole page sits on the night sky */
@@ -376,7 +376,7 @@ header h1 .yr{color:#b8f23a;text-shadow:0 0 22px rgba(184,242,58,.35)}
 :root[data-theme=dark] body::before,:root[data-theme=dark] body::after{display:block}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) body::before,:root:not([data-theme=light]) body::after{display:block}}
 body::before{content:"";display:none;position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(assets/stars.svg) 0 0/600px 600px,radial-gradient(90% 60% at 100% 100%,#0a2a4a 0%,transparent 70%),#030b18;opacity:.9}
-body::after{content:"";display:none;position:fixed;right:-25vw;bottom:0;width:max(110vw,900px);height:55vh;z-index:-1;pointer-events:none;background:url(assets/mesh.jpg?v=3) right bottom/cover no-repeat;mix-blend-mode:screen;opacity:.55}
+body::after{content:"";display:none;position:fixed;right:-25vw;bottom:0;width:max(110vw,900px);height:55vh;z-index:-1;pointer-events:none;background:url(assets/mesh.webp?v=5) right bottom/cover no-repeat;opacity:.55}
 :root[data-theme=dark] :is(.it,.vc,.bld,.pcard,.r,.dg,.mapbox,.chip,.days button){background:rgba(11,31,56,.78);border-color:rgba(127,210,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.it,.vc,.bld,.pcard,.r,.dg,.mapbox,.chip,.days button){background:rgba(11,31,56,.78);border-color:rgba(127,210,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}}
 :root[data-theme=dark] .it.meal{background:rgba(60,48,16,.7)}
@@ -387,6 +387,32 @@ body::after{content:"";display:none;position:fixed;right:-25vw;bottom:0;width:ma
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .chip[aria-pressed=true]{background:#eaf6ff;color:#04202c}}
 @media (prefers-reduced-motion:reduce){header .sat{animation:none}}
 .days button[aria-pressed=true] span{color:inherit;opacity:.85}
+</style>
+<style>
+/* glossy glass */
+header :is(.now,.wx,.wxd div){position:relative;overflow:hidden;background-image:linear-gradient(165deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.06) 38%,rgba(255,255,255,.015) 60%,rgba(255,255,255,.04) 100%);background-color:rgba(10,32,62,.58);border:1px solid rgba(255,255,255,.16);border-top-color:rgba(255,255,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 22px rgba(120,200,255,.06),0 14px 34px rgba(0,0,0,.42);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
+header :is(.now,.wx)::before,header .wxd div::before{content:"";position:absolute;left:0;right:0;top:0;height:48%;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0));pointer-events:none}
+header .wx{background-image:linear-gradient(165deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.06) 38%,rgba(255,255,255,.015) 60%,rgba(255,255,255,.04) 100%),url(assets/mesh.webp?v=5);background-size:auto,140% auto;background-position:0 0,right -30px top -80px;background-repeat:no-repeat;}
+header .wx>*,header .now>*{position:relative}
+header .wxd{grid-template-columns:repeat(3,minmax(0,1fr));flex-basis:100%}
+header .wxd div{border-radius:14px;padding:10px 10px 9px}
+header .wxd b{font-size:14px}
+header .wxd small{display:block;font-size:12px;opacity:.75;margin-bottom:4px}
+header .wxd span{white-space:nowrap;font-size:15px}
+header .now>b{background:linear-gradient(180deg,#d6ff7a,#a6e22a);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 14px rgba(184,242,58,.35)}
+header .thm{background-image:linear-gradient(165deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.06) 38%,rgba(255,255,255,.015) 60%,rgba(255,255,255,.04) 100%);background-color:rgba(3,11,24,.45);border:1px solid rgba(255,255,255,.18);border-top-color:rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 6px 18px rgba(0,0,0,.35)}
+header .thm button[aria-pressed=true]{background:linear-gradient(180deg,#fff,#dbe9f5);box-shadow:inset 0 -2px 4px rgba(0,40,80,.15),0 2px 8px rgba(0,0,0,.3)}
+@media (max-width:759px){header .wx{max-width:none}}
+:root[data-theme=dark] :is(.it,.vc,.bld,.pcard,.r,.dg,.days button,.chip,.sbox input,.rm,.pl){background-image:linear-gradient(165deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.06) 38%,rgba(255,255,255,.015) 60%,rgba(255,255,255,.04) 100%);background-color:rgba(10,32,62,.58);border:1px solid rgba(255,255,255,.16);border-top-color:rgba(255,255,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 22px rgba(120,200,255,.06),0 14px 34px rgba(0,0,0,.42);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
+:root[data-theme=dark] .it,:root[data-theme=dark] .vc,:root[data-theme=dark] .bld,:root[data-theme=dark] .pcard,:root[data-theme=dark] .r,:root[data-theme=dark] .days button,:root[data-theme=dark] .chip,:root[data-theme=dark] .rm,:root[data-theme=dark] .pl{position:relative}
+:root[data-theme=dark] .it.meal{background-color:rgba(70,52,10,.55)}
+:root[data-theme=dark] :is(.it,.vc,.bld,.pcard,.r,.days button)::before{content:"";position:absolute;left:0;right:0;top:0;height:46%;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0));pointer-events:none}
+:root[data-theme=dark] :is(.days button[aria-pressed=true],nav.tabs button[aria-selected=true]){background:linear-gradient(180deg,#b6fbff 0%,#5fe0f2 48%,#25b9da 52%,#3fd0ea 100%);border:1px solid rgba(255,255,255,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -3px 8px rgba(0,90,120,.25),0 8px 24px rgba(60,210,240,.4)}
+:root[data-theme=dark] .chip[aria-pressed=true]{background:linear-gradient(180deg,#fff,#d9ecf7);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 5px rgba(0,40,80,.15),0 4px 14px rgba(0,0,0,.3)}
+:root[data-theme=dark] nav.tabs{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(3,11,24,.55);border-bottom:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+:root[data-theme=dark] .sh{background-image:linear-gradient(165deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.06) 38%,rgba(255,255,255,.015) 60%,rgba(255,255,255,.04) 100%);background-color:#0b1f38;border-top:1px solid rgba(255,255,255,.3)}
+:root[data-theme=dark] .dir a{background:linear-gradient(180deg,#4fd3ef,#1a93b8);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 14px rgba(30,150,190,.4)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.it,.vc,.bld,.pcard,.r,.dg,.days button,.chip,.sbox input,.rm,.pl){background-image:linear-gradient(165deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.06) 38%,rgba(255,255,255,.015) 60%,rgba(255,255,255,.04) 100%);background-color:rgba(10,32,62,.58);border:1px solid rgba(255,255,255,.16);border-top-color:rgba(255,255,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 22px rgba(120,200,255,.06),0 14px 34px rgba(0,0,0,.42);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}:root:not([data-theme=light]) .it,:root:not([data-theme=light]) .vc,:root:not([data-theme=light]) .bld,:root:not([data-theme=light]) .pcard,:root:not([data-theme=light]) .r,:root:not([data-theme=light]) .days button,:root:not([data-theme=light]) .chip,:root:not([data-theme=light]) .rm,:root:not([data-theme=light]) .pl{position:relative}:root:not([data-theme=light]) .it.meal{background-color:rgba(70,52,10,.55)}:root:not([data-theme=light]) :is(.it,.vc,.bld,.pcard,.r,.days button)::before{content:"";position:absolute;left:0;right:0;top:0;height:46%;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0));pointer-events:none}:root:not([data-theme=light]) :is(.days button[aria-pressed=true],nav.tabs button[aria-selected=true]){background:linear-gradient(180deg,#b6fbff 0%,#5fe0f2 48%,#25b9da 52%,#3fd0ea 100%);border:1px solid rgba(255,255,255,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -3px 8px rgba(0,90,120,.25),0 8px 24px rgba(60,210,240,.4)}:root:not([data-theme=light]) .chip[aria-pressed=true]{background:linear-gradient(180deg,#fff,#d9ecf7);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 5px rgba(0,40,80,.15),0 4px 14px rgba(0,0,0,.3)}:root:not([data-theme=light]) nav.tabs{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(3,11,24,.55);border-bottom:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}:root:not([data-theme=light]) .sh{background-image:linear-gradient(165deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.06) 38%,rgba(255,255,255,.015) 60%,rgba(255,255,255,.04) 100%);background-color:#0b1f38;border-top:1px solid rgba(255,255,255,.3)}:root:not([data-theme=light]) .dir a{background:linear-gradient(180deg,#4fd3ef,#1a93b8);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 14px rgba(30,150,190,.4)}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -743,7 +769,7 @@ const conf=DAYS.map(x=>x.date).filter(ds=>d.time.includes(ds)&&ds>=ist().ds);
 const show=(conf.length?conf:d.time.slice(0,3)).slice(0,3);
 el.innerHTML=`<div class="wxn"><span class="wxl">Weather now · SPPU campus</span><div class="wxbig"><i aria-hidden="true">${ic}</i><b>${Math.round(c.temperature_2m)}°C</b></div><span class="wxt">${tx} · feels ${Math.round(c.apparent_temperature)}° · humidity ${c.relative_humidity_2m}% · wind ${Math.round(c.wind_speed_10m)} km/h</span></div>
 <div class="wxd">${show.map(ds=>{const i=d.time.indexOf(ds),[di,dt]=WMO(d.weather_code[i]),cd=DAYS.find(x=>x.date===ds);const dd=new Date(ds+"T12:00:00");
-return`<div><b>${cd?"Day "+cd.n+" · ":""}${dd.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})}</b><span>${di} ${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°</span><br>${esc(dt)}${d.precipitation_probability_max[i]!=null?` · rain ${d.precipitation_probability_max[i]}%`:""}</div>`}).join("")}</div>`}
+return`<div><b>${cd?"Day "+cd.n:dd.toLocaleDateString("en-IN",{weekday:"short"})}</b><small>${dd.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})}</small><span>${di} ${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°</span><br>${esc(dt)}${d.precipitation_probability_max[i]!=null?` · rain ${d.precipitation_probability_max[i]}%`:""}</div>`}).join("")}</div>`}
 catch(e){el.innerHTML=`<div class="wxn"><span class="wxl">Weather at SPPU campus</span><span class="wxt">Live forecast shows on the hosted app. Mid-December in Pune is usually dry and sunny, with cool mornings around 12–14°C and afternoons near 29–30°C; carry a light jacket for early sessions.</span></div>`}}
 
 // maps

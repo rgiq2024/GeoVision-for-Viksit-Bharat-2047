@@ -66,7 +66,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-
 <div class="lglobe"><canvas id="gl" aria-label="Rotating globe with India lit up; drag to spin" role="img"></canvas></div>
 <div class="lfoot">
 <button class="go" id="lgo">Enter conference app →</button>
-<div class="hint">Drag the globe to spin it</div>
+<div class="hint" id="lhint">Drag the globe to spin it</div>
 <div class="lcr">Map created by <a class="lia" href="https://ae.linkedin.com/in/gi-rahul-gawai-08084a27" target="_blank" rel="noopener" aria-label="Rahul Gawai on LinkedIn"><svg class="li" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="4" fill="#0A66C2"/><path fill="#fff" d="M7.1 9.5H4.6V19h2.5V9.5zM5.9 5a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0-2.9zM19.4 13.6c0-2.6-1.4-4.3-3.7-4.3-1.3 0-2.2.7-2.6 1.4V9.5h-2.4V19h2.5v-4.9c0-1.3.4-2.4 1.8-2.4 1.3 0 1.6 1.1 1.6 2.4V19h2.5l.3-5.4z"/></svg>Rahul Gawai, Research Scholar, Department of Geography, SPPU</a></div>
 </div>
 </section>
@@ -927,6 +927,24 @@ const sat=new Image();sat.src="assets/satellite.webp?v=4";
 const glow=document.createElement("canvas");glow.width=glow.height=64;{const g=glow.getContext("2d"),rg=g.createRadialGradient(32,32,0,32,32,32);rg.addColorStop(0,"rgba(255,250,200,1)");rg.addColorStop(.25,"rgba(255,230,90,.65)");rg.addColorStop(1,"rgba(255,220,60,0)");g.fillStyle=rg;g.fillRect(0,0,64,64)}
 const cities=[[77.2,28.6,1.3],[72.88,19.08,1.2],[88.36,22.57,1.1],[80.27,13.08,1],[77.59,12.97,1],[78.49,17.39,1],[72.57,23.02,.8],[80.95,26.85,.8],[75.79,26.91,.7],[85.14,25.6,.7],[79.09,21.15,.6],[76.27,9.93,.6],[91.74,26.14,.5],[74.8,34.08,.5],[76.78,30.73,.6],[85.82,20.3,.6],[77.58,34.15,.35]];
 const PUNE=[73.83,18.55];
+// day/night basemap by Pune time: satellite by day, city lights by night
+const TEX={};let mode="";
+const puneMin=()=>{const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());return +p.find(x=>x.type==="hour").value*60+ +p.find(x=>x.type==="minute").value};
+const loadTex=m=>{if(TEX[m])return;TEX[m]="loading";const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(im,0,0);try{TEX[m]={w:c.width,h:c.height,d:g.getImageData(0,0,c.width,c.height).data}}catch(e){TEX[m]=null}};im.onerror=()=>{TEX[m]=null};im.src=`assets/earth-${m}.webp?v=1`};
+const setMode=()=>{const m=puneMin();const nm=m>=405&&m<1095?"day":"night";if(nm!==mode){mode=nm;loadTex(mode);const hn=document.getElementById("lhint");if(hn)hn.textContent=(mode==="day"?"Daytime in Pune · satellite view":"Night in Pune · city lights view")+" · drag the globe to spin it";cv.setAttribute("aria-label",(mode==="day"?"Satellite view":"Night lights view")+" of a rotating globe with India highlighted; drag to spin")}};
+setMode();setInterval(setMode,60000);
+const off=document.createElement("canvas"),ox2=off.getContext("2d");let offImg=null;
+function texGlobe(lam,phi){const T=TEX[mode];if(!T||T==="loading")return false;
+const N=Math.max(64,Math.min(480,Math.round(2*R*DPR)));if(off.width!==N){off.width=off.height=N;offImg=ox2.createImageData(N,N)}
+const o=offImg.data,d=T.d,TW=T.w,TH=T.h,r=Math.PI/180,cp=Math.cos(phi*r),sp=Math.sin(phi*r),dl=lam*r,day=mode==="day";
+for(let j=0;j<N;j++){const y=(j+.5)/N*2-1;for(let i=0;i<N;i++){const x=(i+.5)/N*2-1,r2=x*x+y*y,k=(j*N+i)*4;
+if(r2>1){o[k+3]=0;continue}
+const z=Math.sqrt(1-r2),X=z,Y=x,Z=-y;const xx=X*cp+Z*sp,zz=-X*sp+Z*cp;
+let lon=Math.atan2(Y,xx)-dl;lon=((lon+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);const lat=Math.asin(Math.max(-1,Math.min(1,zz)));
+const u=Math.min(TW-1,(lon/(2*Math.PI)*TW)|0),v=Math.min(TH-1,((Math.PI/2-lat)/Math.PI*TH)|0),s=(v*TW+u)*4;
+const sh=day?0.5+0.5*z:0.8+0.35*z;const a=r2>0.985?(1-r2)/0.015:1;
+o[k]=d[s]*sh;o[k+1]=d[s+1]*sh;o[k+2]=d[s+2]*sh;o[k+3]=255*a}}
+ox2.putImageData(offImg,0,0);return true}
 const proj=d3.geoOrthographic().clipAngle(90).precision(0.4);
 const path=d3.geoPath(proj,cx),grat=d3.geoGraticule10();
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -949,20 +967,22 @@ if(oz<0)drawSat();
 let g=cx.createRadialGradient(c[0],c[1],R*.96,c[0],c[1],R*1.22);g.addColorStop(0,"rgba(90,200,255,.55)");g.addColorStop(.25,"rgba(60,160,255,.2)");g.addColorStop(1,"rgba(30,120,255,0)");cx.fillStyle=g;cx.beginPath();cx.arc(c[0],c[1],R*1.22,0,7);cx.fill();
 // ocean
 g=cx.createRadialGradient(c[0]-R*.4,c[1]-R*.45,R*.05,c[0],c[1],R);g.addColorStop(0,"#145a8a");g.addColorStop(.55,"#0a2f57");g.addColorStop(1,"#041631");cx.fillStyle=g;cx.beginPath();path({type:"Sphere"});cx.fill();
-cx.beginPath();path(grat);cx.strokeStyle="rgba(120,200,255,.10)";cx.lineWidth=.7;cx.stroke();
+const tex=texGlobe(lam,phi);
+if(tex){cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality="high";cx.drawImage(off,c[0]-R,c[1]-R,2*R,2*R);cx.beginPath();path(grat);cx.strokeStyle=mode==="day"?"rgba(255,255,255,.07)":"rgba(120,200,255,.08)";cx.lineWidth=.6;cx.stroke();cx.beginPath();path(data.lf)}
+else{cx.beginPath();path(grat);cx.strokeStyle="rgba(120,200,255,.10)";cx.lineWidth=.7;cx.stroke();
 cx.beginPath();path(data.land);cx.fillStyle="#123a36";cx.fill();cx.strokeStyle="rgba(120,230,220,.25)";cx.lineWidth=.6;cx.stroke();
-cx.beginPath();path(data.lf);cx.fillStyle="#174d22";cx.fill();
+cx.beginPath();path(data.lf);cx.fillStyle="#174d22";cx.fill();}
 cx.save();cx.shadowColor="rgba(200,255,80,.9)";cx.shadowBlur=10;cx.strokeStyle="#d6ff4a";cx.lineWidth=1.6;cx.stroke();cx.restore();
 // lights
 const ctr=[-lam,-phi];cx.globalCompositeOperation="lighter";cx.fillStyle="rgba(255,222,80,.5)";
-for(const p of data.lights){if(d3.geoDistance(p,ctr)>1.5)continue;const q=proj(p);cx.fillRect(q[0]-.65,q[1]-.65,1.3,1.3)}
-for(const [lo,la,s] of cities){if(d3.geoDistance([lo,la],ctr)>1.45)continue;const q=proj([lo,la]),r=R*0.045*s;cx.drawImage(glow,q[0]-r,q[1]-r,r*2,r*2)}
+if(!tex)for(const p of data.lights){if(d3.geoDistance(p,ctr)>1.5)continue;const q=proj(p);cx.fillRect(q[0]-.65,q[1]-.65,1.3,1.3)}
+if(!tex||mode==="night")for(const [lo,la,s] of cities){if(d3.geoDistance([lo,la],ctr)>1.45)continue;const q=proj([lo,la]),r=R*0.045*s;cx.drawImage(glow,q[0]-r,q[1]-r,r*2,r*2)}
 cx.globalCompositeOperation="source-over";
 // Pune pulse
 if(d3.geoDistance(PUNE,ctr)<1.4){const q=proj(PUNE),k=(t/1600)%1;cx.strokeStyle=`rgba(120,240,255,${1-k})`;cx.lineWidth=2;cx.beginPath();cx.arc(q[0],q[1],4+k*R*.12,0,7);cx.stroke();cx.fillStyle="#bff8ff";cx.beginPath();cx.arc(q[0],q[1],3.2,0,7);cx.fill();
 cx.font="600 12px Inter,sans-serif";cx.fillStyle="#e8fbff";cx.shadowColor="rgba(0,0,0,.8)";cx.shadowBlur=4;cx.fillText("SPPU, Pune",q[0]-74,q[1]+4);cx.shadowBlur=0}
 // night side + rim light
-g=cx.createLinearGradient(c[0]-R,c[1]-R,c[0]+R,c[1]+R);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(.6,"rgba(0,5,15,.15)");g.addColorStop(1,"rgba(0,5,15,.6)");cx.fillStyle=g;cx.beginPath();path({type:"Sphere"});cx.fill();
+g=cx.createLinearGradient(c[0]-R,c[1]-R,c[0]+R,c[1]+R);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(.6,`rgba(0,5,15,${tex&&mode==="day"?.08:.15})`);g.addColorStop(1,`rgba(0,5,15,${tex&&mode==="day"?.35:.6})`);cx.fillStyle=g;cx.beginPath();path({type:"Sphere"});cx.fill();
 g=cx.createRadialGradient(c[0],c[1],R*.86,c[0],c[1],R);g.addColorStop(0,"rgba(120,210,255,0)");g.addColorStop(1,"rgba(140,220,255,.45)");cx.fillStyle=g;cx.beginPath();path({type:"Sphere"});cx.fill();
 if(oz>=0)drawSat();
 requestAnimationFrame(frame)}

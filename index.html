@@ -49,8 +49,8 @@ header h1{font-size:clamp(26px,6vw,42px)}
 .now .v{font-size:14px;opacity:.9}
 </style>
 <header>
-<div class="sky" aria-hidden="true"><div class="stars"></div><div class="globe"></div><div class="mesh"></div>
-<img class="sat" src="assets/satellite.webp?v=3" alt="" width="370" height="364"></div>
+<div class="sky" aria-hidden="true"><div class="stars"></div><div class="earth"></div><div class="mesh"></div>
+<img class="sat" src="assets/satellite.webp?v=4" alt="" width="370" height="364"></div>
 <div class="wrap">
 <div class="top"><div class="kick">47th IIG Annual Meet &amp; International Conference</div>
 <div class="thm" role="group" aria-label="Appearance"><button data-th="light" aria-pressed="false">☀ Light</button><button data-th="dark" aria-pressed="false">☾ Dark</button><button data-th="auto" aria-pressed="false">Auto</button></div></div>
@@ -305,12 +305,13 @@ header{background:radial-gradient(120% 70% at 100% 0%,#0d3358 0%,#071a33 40%,rgb
 header .sky{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 @media (max-width:759px){.top .kick{max-width:62%}}
 header .stars{position:absolute;inset:0;background:url(assets/stars.svg) 0 0/600px 600px;opacity:.8}
-header .globe{position:absolute;top:-16vw;right:-101vw;width:154vw;aspect-ratio:1;background:url(assets/globe.webp?v=3) center/contain no-repeat}
+header .earth{position:absolute;top:60px;left:30vw;width:115vw;aspect-ratio:1400/962;background:url(assets/earth.webp?v=4) center/contain no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%),linear-gradient(#000 70%,transparent 96%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 22%),linear-gradient(#000 70%,transparent 96%);mask-composite:intersect}
 header .mesh{position:absolute;right:-30%;bottom:-4%;width:150%;height:62%;background:url(assets/mesh.jpg?v=3) right bottom/cover no-repeat;mix-blend-mode:screen;opacity:.95;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 header::after{content:"";position:absolute;right:0;bottom:0;width:45%;height:30%;z-index:-1;background:radial-gradient(circle,rgba(110,170,255,.55) 1.2px,transparent 1.6px) 0 0/14px 14px;-webkit-mask-image:linear-gradient(225deg,transparent 30%,#000);mask-image:linear-gradient(115deg,transparent 35%,#000 90%);opacity:.6;pointer-events:none}
-header .sat{position:absolute;top:6px;right:4%;width:clamp(110px,31vw,220px);height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));animation:drift 8s ease-in-out infinite alternate}
+header .sat{position:absolute;top:14px;left:50vw;width:31vw;height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));animation:drift 8s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate(-10px,6px) rotate(-3deg)}}
-@media (min-width:760px){header .globe{right:auto;left:calc(50% + 60px);top:-250px;width:1000px;-webkit-mask-image:linear-gradient(#000 52%,transparent 69%);mask-image:linear-gradient(#000 52%,transparent 69%)}header .sat{top:4px;right:auto;left:calc(50% + 330px);width:190px}header .mesh{right:-10%;width:90%}header :is(.now,.wx){max-width:600px}.top{max-width:600px}}
+@media (min-width:760px){header .earth{left:calc(50% + 70px);top:-20px;width:780px}header .sat{top:0;left:calc(50% + 190px);width:180px}header .mesh{right:-10%;width:90%}header :is(.now,.wx){max-width:600px}.top{max-width:600px}}
+@media (max-width:759px){header :is(.now,.wx){max-width:80%}.sub{max-width:76%}}
 header .wrap{position:relative;z-index:1}
 header h1{text-shadow:0 2px 18px rgba(0,0,0,.45)}
 header h1 .yr{color:#b8f23a;text-shadow:0 0 22px rgba(184,242,58,.35)}
@@ -319,7 +320,7 @@ header h1 .yr{color:#b8f23a;text-shadow:0 0 22px rgba(184,242,58,.35)}
 .now>b{justify-self:start;background:#b8f23a;color:#102400;border-radius:99px;padding:3px 11px;font-weight:700;font-size:13px}
 .wxl{color:#d4ecff}
 .wxd div{background:rgba(12,44,78,.6);border:1px solid rgba(127,210,255,.16)}
-.wx{background:url(assets/mesh.jpg?v=3) right -60px top -30px/150% auto no-repeat,rgba(8,28,52,.58);background-blend-mode:screen,normal}
+.wx{background:linear-gradient(100deg,rgba(8,28,52,.9) 30%,rgba(8,28,52,.45)),url(assets/mesh.jpg?v=3) right -30px top -70px/120% auto no-repeat;background-color:#071a30;background-blend-mode:normal,screen}
 .thm{background:rgba(3,11,24,.5);border:1px solid rgba(127,210,255,.2)}
 .thm button[aria-pressed=true]{color:#071a33}
 /* dark mode: the whole page sits on the night sky */

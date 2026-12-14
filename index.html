@@ -865,7 +865,7 @@ document.addEventListener("change",e=>{if(e.target.id==="from"){from=e.target.va
 document.addEventListener("click",e=>{const g=e.target.closest("#map [data-pk]");if(g){sel=g.dataset.pk;if(from===sel)from="";renderMap()}});
 
 let view="prog";
-function show(v){view=v;document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));["prog","ven","map","stay","find","mine"].forEach(k=>$("#v-"+k).hidden=k!==v);
+function show(v){view=v;document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));["prog","ven","map","stay","find","mine"].forEach(k=>$("#v-"+k).hidden=k!==v);document.querySelectorAll(".credit,.fcred").forEach(e=>e.hidden=v!=="prog");
 if(v==="prog")renderProg();if(v==="ven")renderVen();if(v==="map")renderMap();if(v==="stay")renderStay();if(v==="find"){renderFind();$("#q").focus()}if(v==="mine")renderMine()}
 const refresh=()=>{show(view);nowCard()};
 

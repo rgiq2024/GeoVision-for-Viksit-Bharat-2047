@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#030b18">
 <title>IIG 2026 conference app</title>
 <meta name="claude:search" content="Opens on a welcome screen with a slowly rotating globe of India and animated title. An interactive programme app for a three-day geography conference. Browse each day's timeline, open parallel technical sessions to see chairs, rooms and every paper, find venues and rooms by building level, search papers and authors, and star sessions into a personal schedule, see venues and guest houses on a street or satellite map with walking and driving directions. Night-sky header with a glowing globe of India, satellite and wireframe terrain, lime and cyan highlights, light and dark modes, like a mobile event guide or festival schedule app.">
-<script>{let t="dark";try{t=localStorage.getItem("iig26-theme")||"dark"}catch(e){}if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}</script>
+<script>{let t="dark";try{t=localStorage.getItem("iig26-theme-v2")||"dark"}catch(e){}if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -855,10 +855,10 @@ else if(b.dataset.st){const id=b.dataset.st;saved.has(id)?saved.delete(id):saved
 $("#ov").addEventListener("click",e=>{if(e.target.id==="ov")close()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#ov").hidden)close()});
 $("#q").addEventListener("input",renderFind);
-function setTheme(t){try{localStorage.setItem("iig26-theme",t)}catch(e){}
+function setTheme(t){try{localStorage.setItem("iig26-theme-v2",t)}catch(e){}
 if(t==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
 document.querySelectorAll("[data-th]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.th===t))}
-let th0="dark";try{th0=localStorage.getItem("iig26-theme")||"dark"}catch(e){}
+let th0="dark";try{th0=localStorage.getItem("iig26-theme-v2")||"dark"}catch(e){}
 document.querySelectorAll("[data-th]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.th===th0));
 document.addEventListener("click",e=>{const b=e.target.closest("[data-th]");if(b)setTheme(b.dataset.th)});
 persist();refresh();weather();setInterval(weather,30*60000);setInterval(()=>{nowCard();if(view==="prog")renderProg()},60000);

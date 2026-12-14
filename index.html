@@ -66,7 +66,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-
 <div class="lglobe"><canvas id="gl" aria-label="Rotating globe with India lit up; drag to spin" role="img"></canvas></div>
 <div class="lfoot">
 <button class="go" id="lgo">Enter conference app →</button>
-<div class="hint" id="lhint">Drag the globe to spin it</div>
 <div class="lcr">Map created by <a class="lia" href="https://ae.linkedin.com/in/gi-rahul-gawai-08084a27" target="_blank" rel="noopener" aria-label="Rahul Gawai on LinkedIn"><svg class="li" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="4" fill="#0A66C2"/><path fill="#fff" d="M7.1 9.5H4.6V19h2.5V9.5zM5.9 5a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0-2.9zM19.4 13.6c0-2.6-1.4-4.3-3.7-4.3-1.3 0-2.2.7-2.6 1.4V9.5h-2.4V19h2.5v-4.9c0-1.3.4-2.4 1.8-2.4 1.3 0 1.6 1.1 1.6 2.4V19h2.5l.3-5.4z"/></svg>Rahul Gawai, Research Scholar, Department of Geography, SPPU</a></div>
 </div>
 </section>
@@ -934,7 +933,7 @@ loadTex("day");loadTex("night");
 let SUN=[0,0];
 const sunPos=()=>{const n=new Date(),y0=Date.UTC(n.getUTCFullYear(),0,0),doy=(n-y0)/864e5,hr=n.getUTCHours()+n.getUTCMinutes()/60;
 const dec=-23.44*Math.cos(2*Math.PI/365*(doy+10)),b=2*Math.PI*(doy-81)/364,eot=9.87*Math.sin(2*b)-7.53*Math.cos(b)-1.5*Math.sin(b);
-SUN=[-15*(hr-12+eot/60),dec];const hn=document.getElementById("lhint");if(hn){const pn=d3.geoDistance(PUNE,SUN)<Math.PI/2;hn.textContent=`Live day & night · it’s ${pn?"daytime":"night"} in Pune · zooms to the Department of Geography · drag to spin, double-tap to zoom`}};
+SUN=[-15*(hr-12+eot/60),dec];const hn=document.getElementById("lhint");};
 sunPos();setInterval(sunPos,60000);
 const off=document.createElement("canvas"),ox2=off.getContext("2d");let offImg=null,lastKey="";
 function texGlobe(lam,phi,Rz,c){const D=TEX.day,Nn=TEX.night;if(!D||D==="loading"||!Nn||Nn==="loading")return false;
@@ -951,9 +950,9 @@ const cl=Math.cos(lat),dot=cl*Math.cos(lon)*sx+cl*Math.sin(lon)*sy+zz*sz;
 lon=((lon+Math.PI)%PI2+PI2)%PI2;const fu=lon/PI2,fv=(Math.PI/2-lat)/Math.PI;
 let t=(dot+0.08)/0.16;t=t<0?0:t>1?1:t*t*(3-2*t);
 const du=Math.min(TW-1,fu*TW|0),dv=Math.min(TH-1,fv*TH|0),s1=(dv*TW+du)*4,nu=Math.min(NW-1,fu*NW|0),nv=Math.min(NH-1,fv*NH|0),s2=(nv*NW+nu)*4;
-const lit=t*(0.62+0.38*Math.min(1,Math.max(0,dot*1.6)))*(0.75+0.25*z),nk=(1-t)*1.7;
+const lit=t*(0.88+0.27*Math.min(1,Math.max(0,dot*2)))*(0.8+0.2*z),nk=1-t;
 const a=r2>0.992?(1-r2)/0.008:1;
-o[k]=dd[s1]*lit+nd[s2]*nk;o[k+1]=dd[s1+1]*lit+nd[s2+1]*nk;o[k+2]=dd[s1+2]*lit+nd[s2+2]*nk;o[k+3]=255*a}}
+const n0=nd[s2],n1=nd[s2+1],n2=nd[s2+2],L=(n0+n1)/2,bo=L>48?(L-48)*2.6:0;o[k]=dd[s1]*lit+(n0*0.45+bo)*nk;o[k+1]=dd[s1+1]*lit+(n1*0.45+bo*0.85)*nk;o[k+2]=dd[s1+2]*lit+(n2*0.5+bo*0.45)*nk;o[k+3]=255*a}}
 ox2.putImageData(offImg,0,0);return true}
 const proj=d3.geoOrthographic().clipAngle(90).precision(0.4);
 const path=d3.geoPath(proj,cx),grat=d3.geoGraticule10();
@@ -989,7 +988,7 @@ if(!run)return;
 const el=(t-t0)/1000,pe=(t-pT0)/1000;
 if(phase==="spin"){const k=Math.min(1,el/SPIN),e=k<.5?4*k*k*k:1-(-2*k+2)**3/2;lam=40+(-GEO[0]-360-40)*e;phi=-18+(-GEO[1]+18)*e;if(k>=1){lam=-GEO[0];loadTiles();go("zoomI",t);zoomTo(ZI,t,2400)}}
 else if(phase==="fly"){const k=Math.min(1,pe/1.4),e=1-(1-k)**3;let dL=((-GEO[0]-fromL)%360+540)%360-180;lam=fromL+dL*e;phi=fromP+(-GEO[1]-fromP)*e;if(k>=1){loadTiles();go("zoomI",t);zoomTo(ZI,t,2000)}}
-else if(phase==="zoomI"){if(pe>=zDur/1000+.6){go("zoomC",t);zoomTo(ZC(),t,3200)}}
+else if(phase==="zoomI"){if(pe>=zDur/1000+.6){const c12=TL.filter(T=>T.z===12),ok=c12.filter(T=>T.im.complete&&T.im.naturalWidth).length;if(ok>=c12.length*0.5){go("zoomC",t);zoomTo(ZC(),t,3200)}else if(pe>=zDur/1000+2.6){go("back",t);pT0=t-800}}}
 else if(phase==="zoomC"){if(pe>=3.2){go("holdC",t)}}
 else if(phase==="holdC"){if(pe>=2){go("back",t);zoomTo(ZI,t,2600)}}
 else if(phase==="back"){if(pe>=3.4){go("out",t);zoomTo(1,t,1800)}}
@@ -1012,17 +1011,23 @@ cx.beginPath();path(grat);cx.strokeStyle="rgba(120,200,255,.10)";cx.lineWidth=.7
 if(data){cx.beginPath();path(data.land);cx.fillStyle="#123a36";cx.fill()}}
 drawTiles();
 // India outline
-if(data){cx.beginPath();path(data.lf);cx.save();cx.shadowColor="rgba(200,255,80,.9)";cx.shadowBlur=10;cx.strokeStyle="#d6ff4a";cx.lineWidth=1.4+0.3*Math.min(Z,ZI);cx.stroke();cx.restore()}
+if(data){cx.beginPath();path(data.lf);cx.save();cx.shadowColor="rgba(200,255,80,.9)";cx.shadowBlur=10;cx.strokeStyle="#d6ff4a";cx.lineJoin="round";cx.lineCap="round";cx.lineWidth=1.4+0.3*Math.min(Z,ZI);cx.stroke();cx.restore()}
 const ctr=[-lam,-phi];
 if(!tex&&data){cx.globalCompositeOperation="lighter";cx.fillStyle="rgba(255,222,80,.5)";for(const p of data.lights){if(d3.geoDistance(p,ctr)>1.5)continue;const q=proj(p);cx.fillRect(q[0]-.65,q[1]-.65,1.3,1.3)}cx.globalCompositeOperation="source-over"}
 // Department of Geography pulse
 if(d3.geoDistance(GEO,ctr)<1.4){const q=proj(GEO),zz=Math.min(1,(Z-1)/(ZI-1));
 for(let n=0;n<3;n++){const k=((t/1800)+n/3)%1;cx.strokeStyle=`rgba(120,240,255,${(1-k)*(0.5+0.5*zz)})`;cx.lineWidth=2;cx.beginPath();cx.arc(q[0],q[1],5+k*R*(.12+.1*zz),0,7);cx.stroke()}
 cx.fillStyle="#bff8ff";cx.shadowColor="rgba(120,240,255,.9)";cx.shadowBlur=12;cx.beginPath();cx.arc(q[0],q[1],3.5+2*zz,0,7);cx.fill();cx.shadowBlur=0;
-cx.shadowColor="rgba(0,0,0,.85)";cx.shadowBlur=5;cx.fillStyle="#e8fbff";
-if(zz>0.6){cx.globalAlpha=Math.min(1,(zz-0.6)/0.3);cx.textAlign="center";cx.font="700 15px Sora,Inter,sans-serif";cx.fillText("Department of Geography",q[0],q[1]-26);cx.font="600 12px Inter,sans-serif";cx.fillText("Savitribai Phule Pune University",q[0],q[1]+30);cx.globalAlpha=1;cx.textAlign="start"}
-else{cx.font="600 12px Inter,sans-serif";cx.fillText("SPPU, Pune",q[0]-74,q[1]+4)}
-cx.shadowBlur=0}
+if(zz>0.5){const A=Math.min(1,(zz-0.5)/0.35);cx.globalAlpha=A;
+const t1="Department of Geography",t2="Savitribai Phule Pune University";
+cx.font="700 14px Sora,Inter,sans-serif";const w1=cx.measureText(t1).width;cx.font="500 12px Inter,sans-serif";const w2=cx.measureText(t2).width;
+const bw=Math.max(w1,w2)+28,bh=50,bx=Math.max(8,Math.min(W-bw-8,q[0]-bw/2)),by=Math.min(H-bh-8,q[1]+R*.22+14);
+cx.strokeStyle="rgba(191,248,255,.8)";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(q[0],q[1]+8);cx.lineTo(q[0],by);cx.stroke();
+cx.fillStyle="rgba(4,18,36,.8)";cx.beginPath();cx.roundRect?cx.roundRect(bx,by,bw,bh,12):cx.rect(bx,by,bw,bh);cx.fill();cx.strokeStyle="rgba(150,230,255,.5)";cx.lineWidth=1;cx.stroke();
+cx.textAlign="center";cx.textBaseline="alphabetic";const mx=bx+bw/2;cx.fillStyle="#ffffff";cx.font="700 14px Sora,Inter,sans-serif";cx.fillText(t1,mx,by+21);
+cx.fillStyle="#bfe3ff";cx.font="500 12px Inter,sans-serif";cx.fillText(t2,mx,by+39);cx.textAlign="start";cx.globalAlpha=1}
+else{cx.shadowColor="rgba(0,0,0,.85)";cx.shadowBlur=5;cx.fillStyle="#e8fbff";cx.font="600 12px Inter,sans-serif";cx.textAlign="right";cx.fillText("SPPU, Pune",q[0]-10,q[1]+4);cx.textAlign="start";cx.shadowBlur=0}
+}
 // rim light
 g=cx.createRadialGradient(c[0],c[1],Rz*.88,c[0],c[1],Rz);g.addColorStop(0,"rgba(120,210,255,0)");g.addColorStop(1,"rgba(140,220,255,.35)");cx.fillStyle=g;cx.beginPath();path({type:"Sphere"});cx.fill();
 if(oz>=0)drawSat();

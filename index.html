@@ -278,10 +278,12 @@ select{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1
 .odp span{display:inline-flex;align-items:center;gap:1px}
 #odmap.low .odp b{display:none}#odmap.low .odp{padding:1px 3px;gap:0}#odmap.low .odp svg{width:11px;height:11px}
 .odp svg{width:14px;height:14px;flex:none}
-.odd{width:22px;height:22px;border-radius:50%;background:#ff6b4a;border:3px solid #fff;box-shadow:0 0 0 0 rgba(255,107,74,.7);animation:odpulse 1.8s infinite;transform:translate(-50%,-50%);position:absolute}
-@keyframes odpulse{to{box-shadow:0 0 0 18px rgba(255,107,74,0)}}
-.odl{stroke-dasharray:6 9;animation:odflow 1.6s linear infinite}
-@keyframes odflow{to{stroke-dashoffset:-30}}
+.odd{position:absolute;width:0;height:0}
+.odd i{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:#ff6b4a;border:3px solid #fff;box-shadow:0 0 10px rgba(255,107,74,.9);z-index:2}
+.odd b{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;border:2.5px solid #ff6b4a;opacity:0;animation:odrip 3s cubic-bezier(.2,.6,.4,1) infinite}
+.odd b:nth-child(2){animation-delay:1s}.odd b:nth-child(3){animation-delay:2s}
+@keyframes odrip{0%{transform:scale(1);opacity:.95}100%{transform:scale(4.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.odd b{animation:none}}
 .odbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
 .odlist{display:grid;gap:6px;margin-top:6px}
 .odr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) auto;gap:10px;align-items:center;text-align:left;border:0;background:var(--card);border-radius:12px;padding:9px 12px;min-height:44px;box-shadow:0 1px 3px rgba(10,40,50,.06)}
@@ -297,7 +299,7 @@ select{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1
 <div class="odst" id="odst"></div>
 <div class="filters" id="odf"></div>
 <div id="odmap" role="region" aria-label="Origin–destination map of participants travelling to the Department of Geography, SPPU"></div>
-<div class="odlg"><span id="lgm"></span><span id="lgf"></span><span><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#ff6b4a;border:2px solid #fff"></i> Destination: Dept. of Geography, SPPU</span><span><i style="display:inline-block;width:22px;border-top:3px dashed #ffb020"></i> Travel flow (thicker = more people)</span></div>
+<div class="odlg"><span id="lgm"></span><span id="lgf"></span><span><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#ff6b4a;border:2px solid #fff"></i> Destination: Dept. of Geography, SPPU</span><span><i style="display:inline-block;width:22px;border-top:3px solid #ffb020"></i> Travel flow (thicker = more people)</span></div>
 <h3 style="font-size:18px;margin:18px 0 4px">Where participants are coming from</h3>
 <p class="hint" style="margin:0 0 8px">Grouped by city from the registration list. Tap a city to see it on the map.</p>
 <div class="odlist" id="odlist"></div>
@@ -920,7 +922,7 @@ OMt.dark=L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.
 OMt.sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:18,attribution:"Imagery © Esri, Maxar, Earthstar Geographics"});
 OMt.street=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"});
 odSetBase();
-L.marker(ODD,{icon:L.divIcon({className:"",iconSize:[0,0],html:'<div class="odd"></div>'}),zIndexOffset:2000,title:"Department of Geography, SPPU"}).addTo(OM).bindTooltip("Department of Geography, SPPU (destination)",{direction:"top",offset:[0,-12]});
+L.marker(ODD,{icon:L.divIcon({className:"",iconSize:[0,0],html:'<div class="odd"><b></b><b></b><b></b><i></i></div>'}),zIndexOffset:2000,title:"Department of Geography, SPPU"}).addTo(OM).bindTooltip("Department of Geography, SPPU (destination)",{direction:"top",offset:[0,-12]});
 OMl=L.layerGroup().addTo(OM);odDraw();const lz=()=>$("#odmap").classList.toggle("low",OM.getZoom()<6);OM.on("zoomend",lz);
 OM.fitBounds(L.latLngBounds(ODX.filter(a=>a[2]>60).map(a=>[a[1],a[2]]).concat([ODD])),{padding:[30,30]});lz()}
 function odSunTerm(){const n=new Date(),doy=(n-Date.UTC(n.getUTCFullYear(),0,0))/864e5,hr=n.getUTCHours()+n.getUTCMinutes()/60,r=Math.PI/180;
@@ -935,7 +937,7 @@ function odDraw(){if(!OM)return;OMl.clearLayers();OMk={};
 const mx=Math.max(...ODX.map(a=>a[3]+a[4]));
 ODX.slice().reverse().forEach(a=>{const n=(odg!=="f"?a[3]:0)+(odg!=="m"?a[4]:0);if(!n)return;
 const col=odg==="m"?"#60a5fa":odg==="f"?"#f472b6":"#ffb020";
-L.polyline(odArc([a[1],a[2]],ODD),{color:col,weight:1.5+5*Math.sqrt(n/mx),opacity:.8,className:"odl",interactive:false}).addTo(OMl);
+L.polyline(odArc([a[1],a[2]],ODD),{color:col,weight:1.5+5*Math.sqrt(n/mx),opacity:.85,lineCap:"round",interactive:false}).addTo(OMl);
 const ic=odIcon(a);const km=Math.round(odKm(a));
 OMk[a[0]]=L.marker([a[1],a[2]],{icon:ic,title:a[0]}).addTo(OMl).bindPopup(`<b>${esc(a[0])}</b><br>${SVM.replace('aria-hidden','width="14" height="14" style="vertical-align:-2px" aria-hidden')} Male: ${a[3]} &nbsp; ${SVF.replace('aria-hidden','width="14" height="14" style="vertical-align:-2px" aria-hidden')} Female: ${a[4]}<br>${km<5?"Local (Pune)":`≈ ${km.toLocaleString("en-IN")} km to SPPU (straight line)`}`)})}
 function renderOD(){odStats();

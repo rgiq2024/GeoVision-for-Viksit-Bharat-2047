@@ -123,6 +123,7 @@ nav.tabs button[aria-selected=true]{color:var(--sea);border-color:var(--coral)}
 <button role="tab" id="t-prog" aria-selected="true" data-v="prog">Programme</button>
 <button role="tab" id="t-ven" aria-selected="false" data-v="ven">Venues</button>
 <button role="tab" id="t-map" aria-selected="false" data-v="map">Map</button>
+<button role="tab" id="t-od" aria-selected="false" data-v="od">My Map</button>
 <button role="tab" id="t-stay" aria-selected="false" data-v="stay">Stays</button>
 <button role="tab" id="t-find" aria-selected="false" data-v="find">Search</button>
 <button role="tab" id="t-mine" aria-selected="false" data-v="mine">My plan <span class="count" id="mc">0</span></button>
@@ -263,6 +264,43 @@ select{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1
 <p class="note" id="fbn" hidden></p>
 <div class="pcard" id="pcard"></div>
 <div class="plist" id="plist"></div>
+</section>
+<style>
+.odst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.odst div{background:var(--card);border-radius:16px;padding:10px 12px;box-shadow:0 1px 2px rgba(10,40,50,.06),0 6px 20px rgba(10,40,50,.06)}
+.odst b{display:block;font:700 24px/1.1 Sora,sans-serif}
+.odst small{font-size:12px;color:var(--mute)}
+.odst .m b{color:#3b82f6}.odst .f b{color:#ec4899}
+@media(max-width:480px){.odst{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#odmap{height:min(66vh,520px);border-radius:18px;overflow:hidden;background:#0b1620;z-index:0}
+.odp{display:inline-flex;gap:3px;align-items:center;background:rgba(8,20,32,.9);border:1.5px solid #fff;border-radius:99px;padding:2px 6px 2px 4px;color:#fff;font:700 12px/1 Inter,sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.5);transform:translate(-50%,-100%);position:absolute;left:0;top:0}
+.odp::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff;border-bottom:0}
+.odp span{display:inline-flex;align-items:center;gap:1px}
+#odmap.low .odp b{display:none}#odmap.low .odp{padding:1px 3px;gap:0}#odmap.low .odp svg{width:11px;height:11px}
+.odp svg{width:14px;height:14px;flex:none}
+.odd{width:22px;height:22px;border-radius:50%;background:#ff6b4a;border:3px solid #fff;box-shadow:0 0 0 0 rgba(255,107,74,.7);animation:odpulse 1.8s infinite;transform:translate(-50%,-50%);position:absolute}
+@keyframes odpulse{to{box-shadow:0 0 0 18px rgba(255,107,74,0)}}
+.odl{stroke-dasharray:6 9;animation:odflow 1.6s linear infinite}
+@keyframes odflow{to{stroke-dashoffset:-30}}
+.odbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.odlist{display:grid;gap:6px;margin-top:6px}
+.odr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) auto;gap:10px;align-items:center;text-align:left;border:0;background:var(--card);border-radius:12px;padding:9px 12px;min-height:44px;box-shadow:0 1px 3px rgba(10,40,50,.06)}
+.odr b{font-size:14px}.odr small{display:block;font-size:12px;color:var(--mute)}
+.odr .bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--line)}
+.odr .bar i{display:block}.odr .bm{background:#3b82f6}.odr .bf{background:#ec4899}
+.odr em{font-style:normal;font-size:13px;font-weight:600;white-space:nowrap}
+.odlg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:8px 2px 0}
+.odlg span{display:inline-flex;align-items:center;gap:5px}
+.odlg svg{width:16px;height:16px}
+</style>
+<section id="v-od" hidden>
+<div class="odst" id="odst"></div>
+<div class="filters" id="odf"></div>
+<div id="odmap" role="region" aria-label="Origin–destination map of participants travelling to the Department of Geography, SPPU"></div>
+<div class="odlg"><span id="lgm"></span><span id="lgf"></span><span><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#ff6b4a;border:2px solid #fff"></i> Destination: Dept. of Geography, SPPU</span><span><i style="display:inline-block;width:22px;border-top:3px dashed #ffb020"></i> Travel flow (thicker = more people)</span></div>
+<h3 style="font-size:18px;margin:18px 0 4px">Where participants are coming from</h3>
+<p class="hint" style="margin:0 0 8px">Grouped by city from the registration list. Tap a city to see it on the map.</p>
+<div class="odlist" id="odlist"></div>
 </section>
 <section id="v-stay" hidden>
 <p class="hint">Guest houses for delegates, with distances to registration and the main hall. Walking times are straight-line estimates; tap a mode for live routes.</p>
@@ -862,9 +900,49 @@ return`<div class="pcard" style="margin:0"><h3>${x.m} · ${esc(x.n)}</h3><p clas
 document.addEventListener("change",e=>{if(e.target.id==="from"){from=e.target.value;renderMap()}});
 document.addEventListener("click",e=>{const g=e.target.closest("#map [data-pk]");if(g){sel=g.dataset.pk;if(from===sel)from="";renderMap()}});
 
+// ===== My Map: origin–destination of participants =====
+const ODD=[18.54813539655069,73.82713136785149];
+const ODX=[["Pune",18.5204,73.8567,39,24],["Nashik",19.9975,73.7898,13,2],["New Delhi",28.6139,77.209,6,7],["Varanasi",25.3176,82.9739,5,6],["Balasore",21.4934,86.9135,6,1],["Vadodara",22.3072,73.1812,3,3],["Kolkata",22.5726,88.3639,4,2],["Prayagraj",25.4358,81.8463,3,2],["Mumbai",19.076,72.8777,4,1],["Shillong",25.5788,91.8933,2,2],["Goa (Panaji)",15.4909,73.8278,0,3],["Kurukshetra",29.9695,76.8783,0,3],["Chh. Sambhajinagar",19.8762,75.3433,1,2],["Kolhapur",16.705,74.2433,2,1],["Aligarh",27.8974,78.088,3,0],["Bardhaman",23.2324,87.8615,2,1],["Dindori",20.2036,73.8317,2,0],["Akurdi",18.648,73.767,1,1],["Bhubaneswar",20.2961,85.8245,1,1],["Junnar",19.2085,73.8756,1,1],["Bathinda",30.211,74.9455,2,0],["Gaya",24.7914,85.0002,1,1],["Udaipur",24.5854,73.7125,0,1],["Cuttack",20.4625,85.883,0,1],["Goa University",15.4582,73.8343,0,1],["Karimganj",24.8649,92.3592,0,1],["Sonarpur",22.4417,88.4317,0,1],["Jaipur",26.9124,75.7873,0,1],["Cuncolim",15.1773,73.9939,0,1],["Ahilyanagar",19.0948,74.748,0,1],["Ajmer",26.4499,74.6399,0,1],["Nainital",29.3803,79.4636,0,1],["Ponda",15.4027,74.0078,0,1],["Giridih",24.1913,86.2996,0,1],["Sanguem",15.231,74.15,0,1],["Abu Dhabi, UAE",24.4539,54.3773,1,0],["Noida",28.5355,77.391,0,1],["Rewari",28.199,76.619,0,1],["Bhosari",18.6298,73.8446,1,0],["Sant Kabir Nagar, UP",26.776,83.07,0,1],["Jhargram",22.455,86.9974,1,0],["Hadapsar",18.5089,73.926,0,1],["Akole",19.54,74.006,0,1],["Bahadurgarh",28.692,76.924,1,0],["South 24 Parganas",22.5086,88.2532,0,1],["Patna",25.5941,85.1376,1,0],["Kaithal",29.8015,76.3998,0,1],["Paschim Medinipur",22.18,87.6,1,0],["Okhla, New Delhi",28.561,77.281,1,0],["North 24 Parganas",22.723,88.48,1,0],["Navsari",20.9467,72.952,0,1],["Gondia",21.4624,80.192,1,0],["Akola",20.7002,77.0082,1,0],["Kharghar",19.0473,73.0699,1,0],["Panchavati",20.011,73.79,0,1],["Nagpur",21.1458,79.0882,0,1],["Margao",15.2832,73.9862,1,0],["Secunderabad",17.4399,78.4983,1,0],["Gobardanga",22.879,88.757,1,0],["Pravaranagar",19.58,74.46,1,0],["Sangamner",19.5671,74.2115,1,0],["Damoh",23.8315,79.4422,1,0],["Dwarka, Delhi",28.5921,77.046,1,0],["Moshi",18.675,73.848,0,1],["Jodhpur",26.2389,73.0243,1,0],["Dungarpur",23.843,73.7147,1,0],["Kopargaon",19.8833,74.4833,1,0],["Ghudda",30.07,74.97,1,0],["Sonai",19.29,74.81,0,1],["Contai",21.7795,87.752,1,0],["Jabalpur",23.1815,79.9864,1,0]]; // [city, lat, lon, male, female]
+const SVM='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3.2" fill="#60a5fa"/><path d="M8 9.5h8l-1 7h-1.5V23h-3v-6.5H9z" fill="#60a5fa"/></svg>';
+const SVF='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3.2" fill="#f472b6"/><path d="M9.5 9.5h5l3 8h-3.2V23h-4.6v-5.5H6.5z" fill="#f472b6"/></svg>';
+let OM=null,OMk={},OMl=null,odg="all",odBase="dark",OMt={};
+const odKm=c=>hav([c[1],c[2]],ODD)/1000;
+function odStats(){const m=ODX.reduce((s,a)=>s+a[3],0),f=ODX.reduce((s,a)=>s+a[4],0);
+$("#odst").innerHTML=`<div><b>${m+f}</b><small>Participants</small></div><div class="m"><b>${m}</b><small>Male</small></div><div class="f"><b>${f}</b><small>Female</small></div><div><b>${ODX.length}</b><small>Origin cities</small></div>`;
+$("#lgm").innerHTML=SVM+" Male";$("#lgf").innerHTML=SVF+" Female"}
+function odArc(a,b){const pts=[],dx=b[1]-a[1],dy=b[0]-a[0],L=Math.hypot(dx,dy),cx0=(a[1]+b[1])/2-dy*0.22,cy0=(a[0]+b[0])/2+dx*0.22;
+for(let i=0;i<=40;i++){const t=i/40,u=1-t;pts.push([u*u*a[0]+2*u*t*cy0+t*t*b[0],u*u*a[1]+2*u*t*cx0+t*t*b[1]])}return pts}
+function odIcon(a){const m=odg!=="f"?a[3]:0,f=odg!=="m"?a[4]:0;if(!m&&!f)return null;
+return L.divIcon({className:"",iconSize:[0,0],html:`<div class="odp">${m?`<span>${SVM}<b>${m}</b></span>`:""}${f?`<span>${SVF}<b>${f}</b></span>`:""}</div>`})}
+function odInit(){if(OM||typeof L==="undefined")return;
+OM=L.map("odmap",{zoomControl:true,worldCopyJump:true}).setView([22,80],4);
+OMt.dark=L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{maxZoom:19,subdomains:"abcd",attribution:"© OpenStreetMap contributors © CARTO"});
+OMt.sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:18,attribution:"Imagery © Esri, Maxar, Earthstar Geographics"});
+OMt.street=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"});
+OMt[odBase].addTo(OM);
+L.marker(ODD,{icon:L.divIcon({className:"",iconSize:[0,0],html:'<div class="odd"></div>'}),zIndexOffset:2000,title:"Department of Geography, SPPU"}).addTo(OM).bindTooltip("Department of Geography, SPPU (destination)",{direction:"top",offset:[0,-12]});
+OMl=L.layerGroup().addTo(OM);odDraw();const lz=()=>$("#odmap").classList.toggle("low",OM.getZoom()<6);OM.on("zoomend",lz);
+OM.fitBounds(L.latLngBounds(ODX.filter(a=>a[2]>60).map(a=>[a[1],a[2]]).concat([ODD])),{padding:[30,30]});lz()}
+function odDraw(){if(!OM)return;OMl.clearLayers();OMk={};
+const mx=Math.max(...ODX.map(a=>a[3]+a[4]));
+ODX.slice().reverse().forEach(a=>{const n=(odg!=="f"?a[3]:0)+(odg!=="m"?a[4]:0);if(!n)return;
+const col=odg==="m"?"#60a5fa":odg==="f"?"#f472b6":"#ffb020";
+L.polyline(odArc([a[1],a[2]],ODD),{color:col,weight:1.5+5*Math.sqrt(n/mx),opacity:.8,className:"odl",interactive:false}).addTo(OMl);
+const ic=odIcon(a);const km=Math.round(odKm(a));
+OMk[a[0]]=L.marker([a[1],a[2]],{icon:ic,title:a[0]}).addTo(OMl).bindPopup(`<b>${esc(a[0])}</b><br>${SVM.replace('aria-hidden','width="14" height="14" style="vertical-align:-2px" aria-hidden')} Male: ${a[3]} &nbsp; ${SVF.replace('aria-hidden','width="14" height="14" style="vertical-align:-2px" aria-hidden')} Female: ${a[4]}<br>${km<5?"Local (Pune)":`≈ ${km.toLocaleString("en-IN")} km to SPPU (straight line)`}`)})}
+function renderOD(){odStats();
+$("#odf").innerHTML=[["all","Everyone"],["m","Male"],["f","Female"]].map(([k,l])=>`<button class="chip" data-odg="${k}" aria-pressed="${odg===k}">${l}</button>`).join("")+'<span style="flex:1"></span>'+[["dark","Dark"],["sat","Satellite"],["street","Street"]].map(([k,l])=>`<button class="chip" data-odb="${k}" aria-pressed="${odBase===k}">${l}</button>`).join("");
+const mx=Math.max(...ODX.map(a=>a[3]+a[4]));
+$("#odlist").innerHTML=ODX.map(a=>{const t=a[3]+a[4],km=Math.round(odKm(a));return`<button class="odr" data-odc="${esc(a[0])}"><span><b>${esc(a[0])}</b><small>${km<5?"Local":"≈ "+km.toLocaleString("en-IN")+" km"}</small></span><span class="bar" style="width:${Math.max(8,t/mx*100)}%"><i class="bm" style="width:${a[3]/t*100}%"></i><i class="bf" style="width:${a[4]/t*100}%"></i></span><em>${a[3]?`<span style="color:#3b82f6">♂ ${a[3]}</span>`:""}${a[3]&&a[4]?" · ":""}${a[4]?`<span style="color:#ec4899">♀ ${a[4]}</span>`:""}</em></button>`}).join("");
+odInit();if(OM)setTimeout(()=>OM.invalidateSize(),60)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-odg],[data-odb],[data-odc]");if(!b)return;
+if(b.dataset.odg){odg=b.dataset.odg;odDraw();renderOD()}
+else if(b.dataset.odb){odBase=b.dataset.odb;if(OM){Object.values(OMt).forEach(l=>OM.removeLayer(l));OMt[odBase].addTo(OM)}renderOD()}
+else if(b.dataset.odc){const a=ODX.find(x=>x[0]===b.dataset.odc);if(OM&&a){$("#odmap").scrollIntoView({behavior:"smooth",block:"center"});OM.flyTo([a[1],a[2]],a[0]==="Pune"?11:7,{duration:1});const mk=OMk[a[0]];if(mk)setTimeout(()=>mk.openPopup(),1100)}}});
+
 let view="prog";
-function show(v){view=v;document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));["prog","ven","map","stay","find","mine"].forEach(k=>$("#v-"+k).hidden=k!==v);document.querySelectorAll(".credit,.fcred").forEach(e=>e.hidden=v!=="prog");
-if(v==="prog")renderProg();if(v==="ven")renderVen();if(v==="map")renderMap();if(v==="stay")renderStay();if(v==="find"){renderFind();$("#q").focus()}if(v==="mine")renderMine()}
+function show(v){view=v;document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));["prog","ven","map","od","stay","find","mine"].forEach(k=>$("#v-"+k).hidden=k!==v);document.querySelectorAll(".credit,.fcred").forEach(e=>e.hidden=v!=="prog");
+if(v==="prog")renderProg();if(v==="ven")renderVen();if(v==="map")renderMap();if(v==="od")renderOD();if(v==="stay")renderStay();if(v==="find"){renderFind();$("#q").focus()}if(v==="mine")renderMine()}
 const refresh=()=>{show(view);nowCard()};
 
 document.addEventListener("click",e=>{const b=e.target.closest("button,[data-x]");if(!b)return;

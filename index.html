@@ -121,6 +121,7 @@ nav.tabs button[aria-selected=true]{color:var(--sea);border-color:var(--coral)}
 </style>
 <nav class="tabs"><div class="wrap" role="tablist">
 <button role="tab" id="t-prog" aria-selected="true" data-v="prog">Programme</button>
+<button role="tab" id="t-abs" aria-selected="false" data-v="abs">Abstracts</button>
 <button role="tab" id="t-ven" aria-selected="false" data-v="ven">Venues</button>
 <button role="tab" id="t-map" aria-selected="false" data-v="map">Map</button>
 <button role="tab" id="t-od" aria-selected="false" data-v="od">My Map</button>
@@ -210,6 +211,42 @@ main{padding:16px 0 60px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .door{color:#7fd0ea;border-color:#7fd0ea}}
 .door.cr{border-style:dashed}
 </style>
+<style>
+.abtop{display:grid;gap:10px;margin-bottom:12px}
+.abtop input{width:100%;font-size:16px;padding:14px 16px;border-radius:16px;border:0;background:var(--card);color:var(--ink);min-height:48px;box-shadow:0 1px 3px rgba(10,40,50,.08),0 6px 20px rgba(10,40,50,.06)}
+.abg{margin:18px 0 8px;font:700 17px/1.2 Sora,sans-serif;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.abg small{font:500 13px Inter,sans-serif;color:var(--mute)}
+.abc{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 2px rgba(10,40,50,.06),0 6px 18px rgba(10,40,50,.05)}
+.abc .tt{display:block;width:100%;text-align:left;border:0;background:none;padding:0;font-weight:600;font-size:15.5px;line-height:1.35;color:var(--ink)}
+.abc .tt:hover{color:var(--sea)}
+.abn{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:6px}
+.abn button{border:0;background:var(--sea2);color:var(--ink);border-radius:99px;padding:4px 10px;font-size:13px;min-height:30px}
+.abn button:hover{background:var(--sea);color:#fff}
+.abm{font-size:12.5px;color:var(--mute);margin-top:6px}
+.abk{display:inline-block;background:var(--coral);color:#fff;border-radius:6px;font-size:11.5px;font-weight:700;padding:1px 7px;margin-right:6px}
+.azj{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 10px}
+.azj a{display:inline-grid;place-items:center;min-width:32px;height:32px;border-radius:8px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;font-size:13px}
+.azr{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;background:var(--card);border-radius:14px;padding:10px 14px;margin-bottom:6px}
+.azr b{font-size:15px}.azr .lnk{text-align:left;font-size:14px;color:var(--mute)}
+.abx p{margin:0 0 12px;font-size:16px;line-height:1.65}
+.abx .kw{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.abx .kw button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:4px 10px;font-size:13px;min-height:30px}
+.abx .nav{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+.abx .nav button{flex:1;border:0;background:var(--sea2);color:var(--ink);border-radius:12px;padding:10px;min-height:44px;font-weight:600;font-size:14px}
+.papers .pab{display:inline;border:0;background:none;padding:0;text-align:left;color:inherit;font:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.papers .pab:hover{text-decoration-color:currentColor}
+.papers .pch{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#fff;background:var(--sea);border-radius:5px;padding:0 6px;vertical-align:2px;text-decoration:none}
+.papers .pan{display:flex;flex-wrap:wrap;gap:2px 4px;margin-top:3px}
+.papers .pan button{border:0;background:none;padding:0 2px;color:var(--mute);font-size:13px;text-decoration:underline;text-decoration-color:transparent}
+.papers .pan button:hover{text-decoration-color:currentColor;color:var(--ink)}
+.labs{display:inline-block;margin-top:4px;font-size:13px}
+</style>
+<section id="v-abs" hidden>
+<div class="abtop"><input id="aq" type="search" placeholder="Search abstracts: title, author, keyword, text…" aria-label="Search abstracts" autocomplete="off">
+<div class="filters" id="abf" style="margin:0"></div></div>
+<p class="hint" id="abh" style="margin:0 0 6px">Loading abstracts…</p>
+<div id="abl"></div>
+</section>
 <section id="v-ven" hidden>
 <div class="bld">
 <h3>Department of Geography — rooms by level</h3>
@@ -769,12 +806,12 @@ sheet(`<div class="shh"><div><span class="tag">Level ${ROOMS[r]}</span><h2 id="s
 <p class="meta">Department of Geography</p>
 ${groups.map(([d,xs])=>`<section class="dg d${d.n}"><h4>${CAL}Day ${d.n} – ${FULL[d.wd]}</h4>${xs.map(x=>`<${x.id?`button data-s="${x.id}"`:"div"} class="dr"><span class="dp">${fmt(x.s)}${x.lab?" · "+x.lab:""}</span><div>${esc(x.t)}<small>${esc(x.sub)}</small></div></${x.id?"button":"div"}>`).join("")}</section>`).join("")}`)}
 
-function papersHTML(p){return`<ol class="papers">${p.map(x=>{const[t,a]=x.split("|");return`<li>${esc(t)}<span>${esc(a)}</span></li>`}).join("")}</ol>`}
+function papersHTML(p){return`<ol class="papers">${p.map(x=>{const[t,a]=x.split("|"),k=esc(x);return`<li><button class="pab" data-abp="${k}">${esc(t)}<span class="pch">Abstract</span></button><div class="pan">${a.split(/,\s*/).map(n=>`<button data-abp="${k}" data-abn="${esc(n)}">${esc(n)}</button>`).join(", ")}</div></li>`}).join("")}</ol>`}
 function openSes(id){const s=allSes.find(x=>x.id===id);const on=saved.has(id);
 sheet(`<div class="shh"><div><span class="tag">Technical Session ${s.id}</span><h2 id="sht">${esc(s.theme)}</h2></div><button class="x" data-x aria-label="Close">✕</button></div>
 <p class="meta">${s.day.wd}, ${s.day.lab} · ${fmt(s.parent.s)} – ${fmt(s.parent.e)}<br>📍 <button class="lnk" data-room="${s.room}">${roomName(s.room)}</button>, Department of Geography · <button class="lnk" data-map="geo">Directions</button></p>
 <button class="sbtn" data-st="${s.id}" aria-pressed="${on}">${on?"★ In my plan":"☆ Add to my plan"}</button>
-<div class="roles">${[["Chair & lead talk",s.chair],["Co-chair",s.co],["Rapporteur",s.rap],["Session incharge",s.inc],["Volunteers",s.vol]].map(([r,n])=>`<div><small>${r}</small>${esc(n)}</div>`).join("")}</div>
+<div class="roles">${[["Chair & lead talk",s.chair],["Co-chair",s.co],["Rapporteur",s.rap],["Session incharge",s.inc],["Volunteers",s.vol]].map(([r,n],i)=>`<div><small>${r}</small>${esc(n)}${i===0&&ABLINK.ses[s.id]?`<br><button class="lnk labs" data-abt="${esc(ABLINK.ses[s.id])}">Read lead talk abstract</button>`:""}</div>`).join("")}</div>
 <h3 style="font-size:17px;margin-bottom:10px">${s.p.length} papers</h3>${papersHTML(s.p)}`)}
 function openItem(id){const it=DAYS.flatMap(d=>d.items).find(x=>x.id===id);const on=saved.has(id);
 sheet(`<div class="shh"><div><span class="tag">Day ${it.day.n}</span><h2 id="sht">${esc(it.t)}</h2></div><button class="x" data-x aria-label="Close">✕</button></div>
@@ -783,6 +820,7 @@ ${it.sub?`<p style="margin:6px 0 0;font-style:italic">${esc(it.sub)}</p>`:""}
 ${it.note?`<p class="note" style="margin:-4px 0 12px">${esc(it.note)}</p>`:""}
 <button class="sbtn" data-st="${it.id}" aria-pressed="${on}">${on?"★ In my plan":"☆ Add to my plan"}</button>
 <div class="roles">${(it.ppl||[]).map(([r,n])=>`<div><small>${esc(r)}</small>${esc(n)}</div>`).join("")}</div>
+${abItemLinks(it)}
 ${it.p?`<h3 style="font-size:17px;margin-bottom:10px">${it.p.length} presentations</h3>${papersHTML(it.p)}`:""}`)}
 
 let lastFocus=null;
@@ -950,9 +988,67 @@ if(b.dataset.odg){odg=b.dataset.odg;odDraw();renderOD()}
 else if(b.dataset.odb){odBase=b.dataset.odb;odSetBase();renderOD()}
 else if(b.dataset.odc){const a=ODX.find(x=>x[0]===b.dataset.odc);if(OM&&a){$("#odmap").scrollIntoView({behavior:"smooth",block:"center"});OM.flyTo([a[1],a[2]],a[0]==="Pune"?11:7,{duration:1});const mk=OMk[a[0]];if(mk)setTimeout(()=>mk.openPopup(),1100)}}});
 
+// ===== Abstracts =====
+let ABS=null,ABP={},ABLoad=null,abView="ses",abQ="";
+const ABLINK={ses:{"4-D":"Land, Climate-Smart","2-D":"Thinking Beyond Population","2-C":"River Basin Management"},
+item:{"Inauguration":["Reimagining Geography"],"Prof. K. R. Dikshit Memorial Lecture":["Prof. K. R. Dikshit: A Complete"],"Prof. A. B. Mukerji Memorial Lecture":["Unequal Carbon"],"Prof. Aijazuddin Ahmad Memorial Lecture":["Beyond Binary"],"Panel Discussion – Rethinking Economic Geography":["Rethinking Economic Geography"],"Plenary Session I":["Geospatial Intelligence for Biodiversity","Assessment of Multi"],"Plenary Session II":["Patterns of Disparity"]}};
+const PCTX={};allSes.forEach(s=>s.p.forEach(x=>PCTX[x]={s}));DAYS.forEach(d=>d.items.forEach(it=>(it.p||[]).forEach(x=>PCTX[x]={it})));
+function loadAbs(){if(ABS)return Promise.resolve(ABS);if(!ABLoad)ABLoad=fetch("assets/abstracts.json?v=1").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{ABS=j;j.forEach((a,i)=>{a.i=i;if(a.p)ABP[a.p]=i;a.ctx=a.p?PCTX[a.p]:null;
+if(!a.p){for(const [sid,pre] of Object.entries(ABLINK.ses))if(a.t.startsWith(pre)&&a.k)a.ctx={s:allSes.find(s=>s.id===sid),lead:1};
+for(const [nm,pres] of Object.entries(ABLINK.item))if(pres.some(pr=>a.t.startsWith(pr)))a.ctx={it:DAYS.flatMap(d=>d.items).find(x=>x.t===nm)}}
+a.names=a.a.split(/,\s*/).map(n=>n.trim()).filter(Boolean);a.hay=(a.t+" "+a.a+" "+a.kw+" "+a.x.join(" ")).toLowerCase()});ABS.order=abOrder();return j}).catch(()=>{ABLoad=null;throw 0});return ABLoad}
+function abOrder(){const o=[],seen=new Set();const push=i=>{if(i!=null&&!seen.has(i)){seen.add(i);o.push(i)}};
+ABS.forEach((a,i)=>{if(a.k)push(i)});
+DAYS.forEach(d=>d.items.forEach(it=>{(it.p||[]).forEach(x=>push(ABP[x]));(it.ses||[]).forEach(s=>s.p.forEach(x=>push(ABP[x])))}));ABS.forEach((a,i)=>push(i));return o}
+const abCtx=a=>{const c=a.ctx;if(!c)return"";if(c.s){const s=c.s;return`${c.lead?"Lead talk · ":""}Session ${s.id} · Room ${s.room} · ${s.day.wd} ${fmt(s.parent.s)}`}const it=c.it;return it?`${esc(it.t)} · ${it.day.wd} ${fmt(it.s)}`:""};
+const abGroup=a=>a.k&&!(a.ctx&&a.ctx.s&&!a.ctx.lead)?"lead":a.ctx&&a.ctx.s&&!a.ctx.lead?"s:"+a.ctx.s.id:a.ctx&&a.ctx.it?"i:"+a.ctx.it.id:"other";
+function abCard(a){return`<div class="abc"><button class="tt" data-abi="${a.i}">${a.k?`<span class="abk">${esc(a.k)}</span>`:""}${esc(a.t)}</button><div class="abn">${a.names.map(n=>`<button data-abi="${a.i}" data-abn="${esc(n)}" aria-label="Abstract by ${esc(n)}">${esc(n)}</button>`).join("")}</div>${abCtx(a)?`<div class="abm">${abCtx(a)}</div>`:""}</div>`}
+function renderAbs(){$("#abf").innerHTML=[["ses","By session"],["az","Authors A–Z"]].map(([k,l])=>`<button class="chip" data-abv="${k}" aria-pressed="${abView===k}">${l}</button>`).join("");
+if(!ABS){$("#abh").textContent="Loading abstracts…";loadAbs().then(renderAbs).catch(()=>{$("#abh").textContent="Abstracts couldn’t load here. Open the hosted app to read them."});return}
+const q=abQ.trim().toLowerCase(),list=ABS.order.map(i=>ABS[i]).filter(a=>!q||a.hay.includes(q));
+$("#abh").textContent=q?`${list.length} abstract${list.length===1?"":"s"} match “${abQ.trim()}”`:`${ABS.length} abstracts from the Abstract Volume · tap a title or any author’s name to read the abstract`;
+if(!list.length){$("#abl").innerHTML='<p class="empty">No abstracts match.</p>';return}
+if(abView==="ses"){let cur=null,h="";for(const a of list){const g=abGroup(a);if(g!==cur){cur=g;let lab="",sub="";
+if(g==="lead"){lab="Presidential address, memorial, panel & lead lectures"}
+else if(g.startsWith("s:")){const s=a.ctx.s;lab=`Session ${s.id}: ${s.theme.split(" / ")[0]}`;sub=`Day ${s.day.n} · ${s.day.wd} ${fmt(s.parent.s)} · Room ${s.room}`}
+else if(g.startsWith("i:")){const it=a.ctx.it;lab=it.t;sub=`Day ${it.day.n} · ${it.day.wd} ${fmt(it.s)}`}else lab="Other abstracts";
+h+=`<h3 class="abg">${esc(lab)}${sub?`<small>${esc(sub)}</small>`:""}</h3>`}h+=abCard(a)}$("#abl").innerHTML=h}
+else{const M={};list.forEach(a=>a.names.forEach(n=>{const k=n.replace(/^(Dr|Prof|Mr|Ms|Mrs|Miss)\.?\s+/i,"");(M[k]=M[k]||[]).push(a)}));
+const names=Object.keys(M).sort((x,y)=>x.localeCompare(y,"en",{sensitivity:"base"}));const letters=[...new Set(names.map(n=>n[0].toUpperCase()))];
+let h=`<div class="azj">${letters.map(L=>`<a href="#az-${L}" data-azj="${L}">${L}</a>`).join("")}</div>`,cl="";
+for(const n of names){const L=n[0].toUpperCase();if(L!==cl){cl=L;h+=`<h3 class="abg" id="az-${L}">${L}</h3>`}
+h+=`<div class="azr"><b>${esc(n)}</b>${M[n].map(a=>`<button class="lnk" data-abi="${a.i}" data-abn="${esc(n)}">${esc(a.t)}</button>`).join("")}</div>`}$("#abl").innerHTML=h}}
+function openAbs(i,who){const a=ABS[i];if(!a)return;const o=ABS.order,pos=o.indexOf(i),pv=o[pos-1],nx=o[pos+1],c=a.ctx;
+sheet(`<div class="shh"><div><span class="tag">${a.k?esc(a.k):c&&c.s?"Technical Session "+c.s.id:c&&c.it?esc(c.it.t):"Abstract"}</span><h2 id="sht">${esc(a.t)}</h2></div><button class="x" data-x aria-label="Close">✕</button></div>
+<div class="abn" style="margin:10px 0 4px">${a.names.map(n=>`<button data-abau="${esc(n)}"${who&&n===who?' style="background:var(--sea);color:#fff"':""}>${esc(n)}</button>`).join("")}</div>
+${a.af?`<p class="meta" style="margin:4px 0">${esc(a.af)}</p>`:""}
+${c?`<p class="meta" style="margin:4px 0 12px">${c.s?`<button class="lnk" data-s="${c.s.id}">${c.lead?"Lead talk · ":""}Session ${c.s.id}</button> · ${c.s.day.wd}, ${c.s.day.lab} · ${fmt(c.s.parent.s)} – ${fmt(c.s.parent.e)} · <button class="lnk" data-room="${c.s.room}">Room ${c.s.room}</button>`:`<button class="lnk" data-o="${c.it.id}">${esc(c.it.t)}</button> · ${c.it.day.wd}, ${c.it.day.lab} · ${fmt(c.it.s)}`}</p>`:""}
+<div class="abx">${a.x.map(p=>`<p>${esc(p)}</p>`).join("")}
+${a.kw?`<h3 style="font-size:15px;margin:4px 0 0">Keywords</h3><div class="kw">${a.kw.split(/,\s*/).filter(Boolean).map(k=>`<button data-abkw="${esc(k)}">${esc(k)}</button>`).join("")}</div>`:""}
+<div class="nav"><button data-abi="${pv??""}" ${pv==null?"disabled":""}>‹ Previous</button><button data-abi="${nx??""}" ${nx==null?"disabled":""}>Next ›</button></div></div>`)}
+function abAuthor(n){const k=n.replace(/^(Dr|Prof|Mr|Ms|Mrs|Miss)\.?\s+/i,"").toLowerCase(),L=ABS.filter(a=>a.names.some(x=>x.replace(/^(Dr|Prof|Mr|Ms|Mrs|Miss)\.?\s+/i,"").toLowerCase()===k));
+if(L.length===1)return openAbs(L[0].i,n);
+sheet(`<div class="shh"><div><span class="tag">Author</span><h2 id="sht">${esc(n)}</h2></div><button class="x" data-x aria-label="Close">✕</button></div><p class="meta">${L.length} abstracts</p>${L.map(abCard).join("")}`)}
+function abItemLinks(it){const pres=ABLINK.item[it.t];if(!pres)return"";return`<div id="abil" data-it="${it.id}"><h3 style="font-size:17px;margin:4px 0 8px">Abstracts</h3><div class="abil-l">${pres.map(pr=>`<button class="lnk" style="display:block;text-align:left;margin:0 0 8px" data-abt="${esc(pr)}">${esc(pr)}…</button>`).join("")}</div></div>`}
+const abByPrefix=pr=>ABS.find(a=>a.t.startsWith(pr));
+document.addEventListener("click",e=>{const b=e.target.closest("[data-abi],[data-abp],[data-abt],[data-abau],[data-abkw],[data-abv],[data-azj]");if(!b)return;
+if(b.dataset.azj){e.preventDefault();const t=document.getElementById("az-"+b.dataset.azj);if(t)t.scrollIntoView({behavior:"smooth"});return}
+if(b.dataset.abv){abView=b.dataset.abv;renderAbs();return}
+e.stopPropagation();
+loadAbs().then(()=>{
+if(b.dataset.abi!==undefined&&b.dataset.abi!=="")openAbs(+b.dataset.abi,b.dataset.abn);
+else if(b.dataset.abp){const i=ABP[b.dataset.abp];if(i!=null)openAbs(i,b.dataset.abn)}
+else if(b.dataset.abt){const a=abByPrefix(b.dataset.abt);if(a)openAbs(a.i)}
+else if(b.dataset.abau)abAuthor(b.dataset.abau);
+else if(b.dataset.abkw){close();abQ=b.dataset.abkw;$("#aq").value=abQ;show("abs")}
+}).catch(()=>{})},true);
+$("#aq").addEventListener("input",e=>{abQ=e.target.value;renderAbs()});
+// show titles for linked abstracts inside item sheets once loaded
+new MutationObserver(()=>{const el=document.getElementById("abil");if(el&&!el.dataset.done&&ABS!==undefined){el.dataset.done=1;loadAbs().then(()=>{el.querySelectorAll("[data-abt]").forEach(b=>{const a=abByPrefix(b.dataset.abt);if(a)b.textContent=a.t+" — "+a.names.join(", ")})}).catch(()=>{})}}).observe(document.getElementById("sh"),{childList:true});
+
 let view="prog";
-function show(v){view=v;document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));["prog","ven","map","od","stay","find","mine"].forEach(k=>$("#v-"+k).hidden=k!==v);document.querySelectorAll(".credit,.fcred").forEach(e=>e.hidden=v!=="prog");
-if(v==="prog")renderProg();if(v==="ven")renderVen();if(v==="map")renderMap();if(v==="od")renderOD();if(v==="stay")renderStay();if(v==="find"){renderFind();$("#q").focus()}if(v==="mine")renderMine()}
+function show(v){view=v;document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));["prog","abs","ven","map","od","stay","find","mine"].forEach(k=>$("#v-"+k).hidden=k!==v);document.querySelectorAll(".credit,.fcred").forEach(e=>e.hidden=v!=="prog");
+if(v==="prog")renderProg();if(v==="ven")renderVen();if(v==="abs")renderAbs();if(v==="map")renderMap();if(v==="od")renderOD();if(v==="stay")renderStay();if(v==="find"){renderFind();$("#q").focus()}if(v==="mine")renderMine()}
 const refresh=()=>{show(view);nowCard()};
 
 document.addEventListener("click",e=>{const b=e.target.closest("button,[data-x]");if(!b)return;

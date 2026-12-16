@@ -276,8 +276,10 @@ main{padding:16px 0 60px}
 .cud b{display:block;font-size:14.5px;margin-bottom:2px}
 .cud small{color:var(--mute);font-size:13px}
 .cug{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
-.cuc{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 1px 2px rgba(10,40,50,.06),0 6px 18px rgba(10,40,50,.05);border-left:4px solid #c2761a}
-.cuc i{font-style:normal;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#8b1c1c;color:#fff;font:700 15px Sora,sans-serif;box-shadow:0 0 0 3px rgba(245,158,11,.45)}
+.cuc{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 1px 2px rgba(10,40,50,.06),0 6px 18px rgba(10,40,50,.05);border-left:4px solid #c2761a}
+.cuc .ic{position:relative;width:64px;height:64px;border-radius:14px;background:#fdf6e9;box-shadow:inset 0 0 0 1px rgba(194,118,26,.35)}
+.cuc .ic img{width:64px;height:64px;border-radius:14px;display:block}
+.cuc i{position:absolute;top:-7px;left:-7px;font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#8b1c1c;color:#fff;font:700 12px Sora,sans-serif;box-shadow:0 0 0 2px #f59e0b}
 .cuc b{display:block;font:700 15px/1.2 Sora,sans-serif;letter-spacing:.2px}
 .cuc small{display:block;color:var(--mute);font-size:13px;margin-top:3px}
 .cuc span.t{display:inline-block;margin-top:5px;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px;background:var(--sea2);color:var(--ink)}
@@ -1052,7 +1054,7 @@ else if(b.dataset.odc){const a=ODX.find(x=>x[0]===b.dataset.odc);if(OM&&a){$("#o
 
 // ===== Cultural events =====
 const CULT=[["Ganesh Vandana","Solo invocation by Samiksha","Invocation"],["Odissi Classical","Solo dance performance by Rishita","Dance"],["Gondhal Folk","Group cultural dance led by Divyanka","Dance"],["Kathak Classical","Solo dance performance by Asavari","Dance"],["Manipuri Dance","Regional group dance performance","Dance"],["Vocal Solo","Musical performance by Tiyasa","Music"],["Faculty Special","Stage performance by Prof. Pramod Hire","Faculty"],["Jayanti Dance","Solo performance by Iban","Dance"],["Kashmiri Dance","Cultural duet by Divyanka and Mayuri","Dance"],["Vocal Song","Musical performance by Kalyani","Music"],["Poetry Recitation","Spoken word performance by Ajit","Poetry"],["Faculty Song","Special vocal performance by Prof. Pardeshi sir","Faculty"],["Rajasthani Folk","Solo dance performance by Mayuri","Dance"],["Vocal Duet","Musical duet by Kalyani and Tiyasa","Music"],["Koli Dance","Traditional coastal group dance celebration","Dance"]];
-function renderCult(){$("#cug").innerHTML=CULT.map(([t,d,c],i)=>`<div class="cuc"><i>${i+1}</i><div><b>${esc(t.toUpperCase())}</b><small>${esc(d)}</small><span class="t">${esc(c)}</span></div></div>`).join("")}
+function renderCult(){$("#cug").innerHTML=CULT.map(([t,d,c],i)=>`<div class="cuc"><span class="ic"><img src="assets/cult/${i+1}.webp" alt="" loading="lazy"><i>${i+1}</i></span><div><b>${esc(t.toUpperCase())}</b><small>${esc(d)}</small><span class="t">${esc(c)}</span></div></div>`).join("")}
 document.addEventListener("click",e=>{if(e.target.closest("#cupb")){e.stopPropagation();sheet(`<div class="shh"><div><span class="tag">Poster</span><h2 id="sht">Tapestry of Traditions</h2></div><button class="x" data-x aria-label="Close">✕</button></div><img src="assets/cultural-poster.webp" alt="Cultural programme poster" style="width:100%;border-radius:12px;margin-top:10px">`)}
 const g=e.target.closest("[data-cult]");if(g){e.stopPropagation();close();show("cult");scrollTo({top:0})}},true);
 

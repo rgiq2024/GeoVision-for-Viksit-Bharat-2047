@@ -1,6 +1,14 @@
 {
  "photos": [
   {
+   "id": "mxst5swkzuv2",
+   "src": "assets/gallery/mxst5swkzuv2.jpg",
+   "thumb": "assets/gallery/mxst5swkzuv2_t.jpg",
+   "cap": "Participants @ Namdev Sabhagruh",
+   "day": "d1",
+   "at": "2026-12-18T09:50:59.735Z"
+  },
+  {
    "id": "mxst4awspa2t",
    "src": "assets/gallery/mxst4awspa2t.jpg",
    "thumb": "assets/gallery/mxst4awspa2t_t.jpg",

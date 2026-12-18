@@ -1,6 +1,14 @@
 {
  "photos": [
   {
+   "id": "mxst4awspa2t",
+   "src": "assets/gallery/mxst4awspa2t.jpg",
+   "thumb": "assets/gallery/mxst4awspa2t_t.jpg",
+   "cap": "Inauguration at Namdev Sabhagruh",
+   "day": "d1",
+   "at": "2026-12-18T09:49:49.760Z"
+  },
+  {
    "id": "mxqw1i6j7u7i",
    "src": "assets/gallery/mxqw1i6j7u7i.jpg",
    "thumb": "assets/gallery/mxqw1i6j7u7i_t.jpg",

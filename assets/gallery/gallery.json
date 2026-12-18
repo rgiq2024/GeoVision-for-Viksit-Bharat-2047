@@ -1,6 +1,14 @@
 {
  "photos": [
   {
+   "id": "mxst7p7aelmp",
+   "src": "assets/gallery/mxst7p7aelmp.jpg",
+   "thumb": "assets/gallery/mxst7p7aelmp_t.jpg",
+   "cap": "Inauguration",
+   "day": "d1",
+   "at": "2026-12-18T09:52:28.249Z"
+  },
+  {
    "id": "mxst5swkzuv2",
    "src": "assets/gallery/mxst5swkzuv2.jpg",
    "thumb": "assets/gallery/mxst5swkzuv2_t.jpg",
